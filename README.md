@@ -13,6 +13,7 @@ TiDB Cloud(tidbcloud.com)에 가입하면 Instance0이 생깁니다. Instance0 �
 | `study_blog.sql` | DAY 43 그대로 — 데이터베이스 study_blog와 표 셋 · 글 셋 (처음 한 번만) |
 | `blog_users.sql` | 글쓴이 표 users를 더하고 posts와 외래키로 잇기 (처음 한 번만 — 장표 34장) |
 | `queries.sql` | 읽기 · 거르기 · 넣기 · 고치기 · 지우기 · 잇기 (장표 35 · 36장) |
+| `market.sql` | 중고거래 앱의 관계도를 옮긴 표 넷 — 데이터 없이 표만 (장표 45장). Supabase SQL Editor에서는 맨 위 두 줄을 빼고 실행 |
 | `posts.json` | DAY 43 그대로 |
 
 ## SQL Editor에서 볼 곳
