@@ -1,4 +1,4 @@
-# 7기 React 수업 코드
+# 7기 수업 코드
 
 수업마다 브랜치 하나에 그날 수업의 완성 코드가 들어 있습니다. 받아서 켜 보고 장표의 코드와 비교합니다. 코드는 main이 아니라 `dayNN` 브랜치에 있습니다.
 
@@ -16,6 +16,7 @@ npm run dev
 - `oz-react` 폴더는 수업 코드를 모아 두는 폴더입니다. `oz-lecture` 밖에 새로 만들고 VS Code로 엽니다.
 - 받은 코드는 고쳐도 됩니다. 다음 수업은 새 폴더로 받습니다.
 - 이 저장소에는 push하지 않습니다. 도전과제는 내 cafe-order 저장소에 push합니다.
+- DAY 43부터(데이터베이스)는 `study-blog/db` 폴더의 SQL 파일을 TiDB Cloud의 SQL Editor에 붙여 넣어 씁니다. `npm install` 은 하지 않아도 됩니다 — 그날 브랜치의 README를 봅니다.
 
 ## 코드가 꼬였을 때
 
@@ -48,8 +49,11 @@ git clone -b day28 https://github.com/GoodPineApple/oz-react07.git day28-2
 | DAY 35 | 상태 흐름 점검 및 인증 연동 강화 | `day35` |
 | DAY 36 | Supabase와 서비스 완성 | `day36` |
 | DAY 37 | Context API와 전역 상태 관리 개념 | `day37` |
-| DAY 38 | Redux Toolkit 최소 실전 | `day38` |
+| DAY 38 | React 상태 관리 | `day38` |
 | DAY 39 | 커스텀 훅과 React 성능 최적화 기초 | `day39` |
 | DAY 40 | Next.js 기초와 SEO/GEO | `day40` |
 | DAY 41 | TypeScript 기초와 React 적용 | `day41` |
 | DAY 42 | 프론트엔드 최종 정리 | `day42` |
+| DAY 43 | 데이터베이스 개요 | `day43` |
+| DAY 44 | MySQL 기본 개념과 데이터 조회 | `day44` |
+| DAY 45 | 고급 SQL 및 최적화 | `day45` |
