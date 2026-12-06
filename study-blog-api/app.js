@@ -1,54 +1,43 @@
-// app.js — 공부 노트 API : Express로 글 목록 · 글 하나 · 글 쓰기 (DAY50)
+// app.js — 공부 노트 API : 미들웨어 · CORS · 글 라우터 (DAY51)
 import express from 'express';
-import { readFile } from 'node:fs/promises';
+import cors from 'cors';
+import logger from './middlewares/logger.js';
+import postsRouter from './routes/posts.js';
 
 const app = express();
 const PORT = process.env.PORT || 8080;
 
-// 서버를 켤 때 DAY 43의 posts.json을 한 번 읽어 배열로 — 메모리에만 있음
-const posts = JSON.parse(await readFile('data/posts.json', 'utf8'));
+// 응답 헤더에서 X-Powered-By: Express를 빼기
+app.disable('x-powered-by');
 
-// POST로 온 JSON 본문을 req.body에 넣는 줄 (미들웨어는 DAY 51)
-app.use(express.json());
+// ① 요청 로그 — 모든 요청이 맨 먼저 지나감
+app.use(logger);
 
-// ① 서버 확인 — GET /
+// ② CORS — 공부 노트(http://localhost:3000)의 JavaScript만 응답을 읽게
+app.use(cors({ origin: 'http://localhost:3000' }));
+
+// ③ JSON 본문을 읽어 req.body에 — 10kb보다 크면 413
+app.use(express.json({ limit: '10kb' }));
+
+// ④ 서버 확인 — GET /
 app.get('/', (req, res) => {
-  res.send('공부 노트 API');
+  res.json({ data: '공부 노트 API' });
 });
 
-// ② 글 목록 — GET /posts, 제목으로 거르기 — GET /posts?q=use
-app.get('/posts', (req, res) => {
-  const { q } = req.query;
-  const found = q ? posts.filter((p) => p.title.includes(q)) : posts;
-  res.json(found);
+// ⑤ /posts로 시작하는 주소는 글 라우터로
+app.use('/posts', postsRouter);
+
+// ⑥ 위에서 아무도 응답하지 않은 요청 — 없는 주소
+app.use((req, res) => {
+  res.status(404).json({ error: { message: '없는 주소입니다' } });
 });
 
-// ③ 글 하나 — GET /posts/use-state
-app.get('/posts/:slug', (req, res) => {
-  const post = posts.find((p) => p.slug === req.params.slug);
-  if (!post) {
-    return res.status(404).json({ message: '글을 찾을 수 없습니다' });
-  }
-  res.json(post);
-});
-
-// ④ 글 쓰기 — POST /posts (본문은 JSON)
-app.post('/posts', (req, res) => {
-  const { slug, title, date, summary } = req.body;
-  if (!slug || !title) {
-    return res.status(400).json({ message: 'slug와 title이 필요합니다' });
-  }
-  const post = {
-    id: posts.length + 1,
-    slug: slug,
-    title: title,
-    date: date,
-    summary: summary,
-    sections: [], // 소제목 · 참고 문서는 비워 둠
-    sources: [],
-  };
-  posts.push(post);
-  res.status(201).json(post);
+// ⑦ 오류 처리 — 매개변수 넷, 스택은 서버 터미널에만
+app.use((err, req, res, next) => {
+  console.error(err.stack);
+  const status = err.status || 500;
+  const message = status < 500 ? err.message : '서버에서 오류가 났습니다';
+  res.status(status).json({ error: { message } });
 });
 
 app.listen(PORT, (error) => {
