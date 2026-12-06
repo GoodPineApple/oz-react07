@@ -1,0 +1,13 @@
+{
+  "name": "blog-crawler",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "static": "node static.js",
+    "dynamic": "node dynamic.js"
+  },
+  "dependencies": {
+    "cheerio": "^1.2.0",
+    "puppeteer": "^26.0.0"
+  }
+}

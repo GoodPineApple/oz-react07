@@ -1,0 +1,23 @@
+{
+  "id": 2,
+  "slug": "use-effect",
+  "title": "useEffect — 그린 뒤에 할 일",
+  "date": "2026-10-02",
+  "summary": "useEffect는 화면을 그린 뒤에 할 일을 적는 React 훅이고, 의존성 배열로 언제 다시 실행할지 정합니다.",
+  "sections": [
+    {
+      "heading": "의존성 배열",
+      "body": "빈 배열이면 처음 그린 뒤 한 번, [count]이면 count가 바뀔 때마다, 배열을 빼면 그릴 때마다 실행됩니다."
+    },
+    {
+      "heading": "정리 함수",
+      "body": "Effect가 돌려주는 함수는 다음 실행 전이나 컴포넌트가 사라질 때 불립니다. 타이머를 멈추거나 늦게 온 응답을 버릴 때 씁니다."
+    }
+  ],
+  "sources": [
+    {
+      "name": "React 문서 — useEffect",
+      "url": "https://ko.react.dev/reference/react/useEffect"
+    }
+  ]
+}

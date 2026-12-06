@@ -1,0 +1,23 @@
+{
+  "id": 1,
+  "slug": "use-state",
+  "title": "useState — 바뀌는 값을 기억하는 훅",
+  "date": "2026-10-01",
+  "summary": "useState는 다시 그려도 값을 기억하고, set 함수로 값을 바꾸면 화면을 다시 그리게 하는 React 훅입니다.",
+  "sections": [
+    {
+      "heading": "언제 쓰나",
+      "body": "누를 때마다 늘어나는 숫자, 입력 칸의 글처럼 화면에 보이면서 바뀌는 값에 씁니다. 그냥 변수는 다시 그릴 때 처음 값으로 돌아가고, 바꿔도 화면이 다시 그려지지 않습니다."
+    },
+    {
+      "heading": "쓰는 법",
+      "body": "const [count, setCount] = useState(0)처럼 씁니다. 첫째는 지금 값, 둘째는 값을 바꾸는 함수입니다. 이전 값으로 계산할 때는 setCount((prev) => prev + 1)처럼 업데이트 함수를 넘깁니다."
+    }
+  ],
+  "sources": [
+    {
+      "name": "React 문서 — useState",
+      "url": "https://ko.react.dev/reference/react/useState"
+    }
+  ]
+}
