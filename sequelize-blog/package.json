@@ -1,0 +1,15 @@
+{
+  "name": "sequelize-blog",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "raw": "node --env-file=.env raw.js",
+    "sync": "node --env-file=.env sync.js",
+    "crud": "node --env-file=.env crud.js",
+    "blocked": "node --env-file=.env blocked.js"
+  },
+  "dependencies": {
+    "mysql2": "3.24.6",
+    "sequelize": "6.37.8"
+  }
+}

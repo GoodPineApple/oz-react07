@@ -1,0 +1,12 @@
+{
+  "name": "mongoose-blog",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "validate": "node validate.js",
+    "crud": "node --env-file=.env crud.js"
+  },
+  "dependencies": {
+    "mongoose": "9.12.1"
+  }
+}

@@ -1,101 +1,76 @@
-# DAY 51 · Middleware 및 API 설계
+# DAY 52 · ORM
 
 수업 시작 전에 `oz-react` 폴더의 터미널에서 칩니다.
 
 ```bash
-git clone -b day51 https://github.com/GoodPineApple/oz-react07.git day51
+git clone -b day52 https://github.com/GoodPineApple/oz-react07.git day52
 ```
 
-오늘 쓰는 것은 `day51/study-blog-api` 입니다(장표 7장). 앞 수업의 폴더도 함께 들어 있습니다.
+오늘 쓰는 것은 `day52/sequelize-blog` · `day52/mongoose-blog` 입니다(장표 7장). 앞 수업의 폴더도 함께 들어 있습니다.
 
 ## 폴더
 
 | 폴더 · 파일 | 쓰는 곳 |
 |---|---|
-| `study-blog-api/app.js` | 서버 — X-Powered-By 빼기, 미들웨어 ① 요청 로그 · ② CORS · ③ JSON 읽기(10kb), ④ GET /, ⑤ 글 라우터 연결, ⑥ 없는 주소 404, ⑦ 오류 처리, 포트 8080 (장표 11 · 18 · 21~23 · 37 · 39장) |
-| `study-blog-api/middlewares/logger.js` | 요청 로깅 미들웨어 — 요청마다 메서드 · 주소 · 상태 코드 · 걸린 시간 (13 · 41장) |
-| `study-blog-api/routes/posts.js` | 글 라우터 — GET /posts · GET /posts/:slug · POST /posts · PATCH /posts/:slug · DELETE /posts/:slug (32~36 · 40 · 41장) |
-| `study-blog-api/data/posts.json` | DAY 43의 posts.json 그대로 — 서버를 켤 때 한 번 읽어 배열로 둠 |
-| `study-blog-api/new-post.json` | POST로 보낼 넷째 글 — DAY 50과 같은 파일 (34장) |
-| `study-blog-api/edit-post.json` | PATCH로 보낼 새 제목 「Context API — 전역 상태」 (35장) |
-| `study-blog-api/big-post.json` | 10kb가 넘는 글(요약에 「가」를 4,000번 — 12,095바이트) — 본문 크기 제한 (22장) |
-| `study-blog-api/package.json` | DAY 50과 같고 dependencies에 cors가 더해짐 — express · cors, scripts start · dev (7장) |
+| `sequelize-blog/` | MySQL — DAY 44에 TiDB Cloud에 만든 study_blog(users · posts)를 모델 User · Post로. `db.js`(연결 — `.env`의 DB_SSL이 true면 TLS, 14장) · `models.js`(모델과 관계) · `raw.js`(ORM 없이 SQL 글자로 — 장표 9장) · `sync.js`(연결 확인 · 표 맞추기 — 14 · 18장) · `crud.js`(읽기 · 넣기 · 고치기 · 지우기 · 잇기 — 21~24장) · `blocked.js`(모델과 MySQL이 막는 값 — 25장) |
+| `mongoose-blog/` | MongoDB Atlas — DAY 46에 넣은 posts를 모델 Post로. `models.js`(스키마와 모델 User · Post) · `validate.js`(Atlas 없이 도는 모델 · 검사 — 30장) · `crud.js`(넣기 · 읽기 · 고치기 · 지우기 · populate — 28 · 31 · 32장) |
 
 ## 준비
 
-1. **Node.js** — DAY 27에 설치한 26 LTS.
-2. **패키지 받기(처음 한 번)** — 터미널에서 `cd study-blog-api` → `npm install`. package-lock.json에 적힌 express 5.3.0 · cors 2.8.6과 함께 쓰는 패키지를 받습니다(「added 67 packages」).
-3. **켜기** — `npm run dev`(저장하면 다시 켜짐) 또는 `npm start`. `http://localhost:8080 에서 요청을 기다립니다`가 찍히면 켜진 것이고, 그 뒤로 요청마다 이 터미널에 `GET /posts 200 1ms` 같은 줄이 찍힙니다.
-4. **공부 노트(CORS를 볼 때만)** — DAY 42의 study-blog 폴더에서 `npm run dev`(http://localhost:3000). 페이지를 열고 개발자 도구의 Console에서 fetch를 칩니다.
-5. **요청 보내기** — 서버를 켠 터미널은 그대로 두고 새 터미널에서 curl을 칩니다. Windows PowerShell 5.1에서는 `curl.exe`로 칩니다(DAY 50과 같음). 본문은 파일로 보내고 `-d "@파일"`처럼 따옴표로 감쌉니다.
+1. **TiDB Cloud** — DAY 44에 빌린 TiDB Cloud Starter 인스턴스에서 DAY 43 `study_blog.sql` → DAY 44 `blog_users.sql`을 SQL Editor로 실행해 두어야 합니다(users 셋 · posts 셋, posts.user_id 외래키). 인스턴스의 Connect 창에서 주소 · 사용자(접두사가 붙은 이름) · 비밀번호(Generate Password)를 얻습니다.
+2. **Atlas** — DAY 46에 만든 무료 클러스터와 데이터베이스 사용자, 지금 접속하는 곳의 IP가 IP 접근 목록에 있어야 합니다. 글 세 편은 DAY 46 `crud.js` ①로 study_blog의 posts에 넣어 둡니다.
+3. **폴더마다 한 번** — `npm install`, 그다음 `.env.example`을 `.env`로 복사해 값을 적습니다(Windows cmd는 `copy .env.example .env`).
+   - `sequelize-blog/.env` — `DB_HOST` · `DB_USER` · `DB_PASSWORD`의 `{ }` 자리에 Connect 창의 값(`DB_PORT=4000` · `DB_NAME=study_blog` · `DB_SSL=true`는 그대로). 내 컴퓨터에 MySQL을 설치했다면 `.env.example` 맨 아래 주석의 값(127.0.0.1 · 3306 · root · `DB_SSL=false`)으로 같은 코드가 붙습니다.
+   - `mongoose-blog/.env` — `MONGODB_URI`에 Atlas의 연결 문자열(DAY 46 19장 — `<db_password>` 자리에 비밀번호, 특수 문자는 % 꼴로).
 
 ## 돌리는 차례
 
-study-blog-api 폴더에서 켠 뒤, 새 터미널에서 차례로 칩니다 — ④에서 넣은 글을 ⑦에서 고치고 ⑧에서 지우므로 같은 서버에서 이어서 칩니다(서버를 다시 켜면 posts.json의 글 셋부터 다시 시작).
+| 폴더 | 명령 | 하는 일 |
+|---|---|---|
+| sequelize-blog | `npm run raw` | mysql2로 SQL 글자를 보내 user_id 1의 글 둘 |
+| sequelize-blog | `npm run sync` | `SELECT 1+1 AS result`로 연결 확인 → 「연결됨」 → 표가 있는지 보고 그대로 → 「모델과 표 맞춤」 |
+| sequelize-blog | `npm run crud` | ①~⑦ — 메서드마다 Sequelize가 만든 SQL(Executing 줄)과 결과. ⑥ · ⑦은 `order`로 ORDER BY를 붙여 줄의 차례가 정해짐. ③에서 넣은 넷째 글을 ⑤에서 지우므로 다시 돌려도 같음 |
+| sequelize-blog | `npm run blocked` | ① title 빠짐 → SequelizeValidationError(SQL 없음), ② slug 겹침 → SequelizeUniqueConstraintError(1062) |
+| mongoose-blog | `npm run validate` | Atlas 없이 — 컬렉션 이름(users · posts), _id가 붙은 문서, ValidationError |
+| mongoose-blog | `npm run crud` | 내 Atlas 클러스터에서 ①~⑤ — ① 넣은 글의 _id, ② 제목 넷 · 2026-10-01, ③ 1 1, ④ 1, ⑤ 김하늘 |
 
-| 명령 | 받는 것 (장표) |
-|---|---|
-| ① `curl -i http://localhost:8080/posts` | 200 OK — `{"data":[…]}` 글 셋, 헤더에 X-Powered-By가 없고 `Access-Control-Allow-Origin: http://localhost:3000` (21 · 29장) |
-| ② `curl -i "http://localhost:8080/posts?q=use"` | 200 OK — 제목에 use가 든 글 둘(use-state · use-effect) (33장) |
-| ③ `curl -i http://localhost:8080/posts/no-such` | 404 Not Found — `{"error":{"message":"글을 찾을 수 없습니다"}}` (29 · 33장) |
-| ④ `curl -i -X POST http://localhost:8080/posts -H "Content-Type: application/json" -d "@new-post.json"` | 201 Created — id 4가 붙은 context-api (34장) |
-| ⑤ `curl -i -X POST http://localhost:8080/posts -H "Content-Type: application/json" -d "{}"` | 400 Bad Request — `{"error":{"message":"slug와 title이 필요합니다"}}` (34장) |
-| ⑥ `curl -i -X POST http://localhost:8080/posts -d "@new-post.json"` | 400 Bad Request — Content-Type이 없어 express.json이 읽지 않음 (12장) |
-| ⑦ `curl -i -X PATCH http://localhost:8080/posts/context-api -H "Content-Type: application/json" -d "@edit-post.json"` | 200 OK — 제목이 「Context API — 전역 상태」 (35장) |
-| ⑧ `curl -i -X DELETE http://localhost:8080/posts/context-api` | 204 No Content — 본문 없음 (36장) |
-| ⑨ `curl -i http://localhost:8080/posts/context-api` | 404 Not Found — 지운 글 (36장) |
-| ⑩ `curl -i http://localhost:8080/post/use-state` | 404 Not Found — `{"error":{"message":"없는 주소입니다"}}` (37장) |
-| ⑪ `curl -i -X POST http://localhost:8080/posts -H "Content-Type: application/json" -d "@big-post.json"` | 413 Payload Too Large — `{"error":{"message":"request entity too large"}}` (22장) |
-| ⑫ `curl -i -X POST http://localhost:8080/posts -H "Content-Type: application/json" -d "{slug: 'a'}"` | 400 Bad Request — JSON을 읽지 못한 오류의 메시지만, 스택은 서버 터미널에 (23장) |
-| ⑬ `curl -i -H "Origin: http://localhost:3000" http://localhost:8080/posts` | 200 OK — `Access-Control-Allow-Origin: http://localhost:3000` · `Vary: Origin` (18장) |
-| ⑭ `curl -i -X OPTIONS http://localhost:8080/posts/use-state -H "Origin: http://localhost:3000" -H "Access-Control-Request-Method: PATCH" -H "Access-Control-Request-Headers: content-type"` | 204 No Content — 브라우저가 보내는 사전 요청과 같은 요청, `Access-Control-Allow-Methods: GET,HEAD,PUT,PATCH,POST,DELETE` (20장) |
-
-공부 노트의 Console에서는 아래 한 줄을 칩니다(18 · 19 · 43장).
-
-```js
-fetch('http://localhost:8080/posts').then((res) => res.json()).then((body) => console.log(body));
-```
-
-- `http://localhost:3000`으로 연 페이지 — `{data: Array(3)}` (18장)
-- `http://127.0.0.1:3000`으로 연 같은 페이지 — 「… has been blocked by CORS policy: The 'Access-Control-Allow-Origin' header has a value 'http://localhost:3000' that is not equal to the supplied origin. …」, 그런데 서버 터미널에는 `GET /posts 200`이 찍힘 (19장)
-- 서버를 DAY 50의 study-blog-api로 바꿔 켜면 — 「… No 'Access-Control-Allow-Origin' header is present on the requested resource.」 (17장)
+npm run이 앞에 찍는 두 줄(「> crud」 「> node --env-file=.env crud.js」) 뒤에 위의 결과가 이어집니다.
 
 ## 완성 코드에서 볼 곳
 
 | 파일 | 줄 | 볼 것 (장표) |
 |---|---|---|
-| `app.js` | 3 · 4 · 5 | `import cors from 'cors'` · `import logger from './middlewares/logger.js'` · `import postsRouter from './routes/posts.js'` (32 · 39장) |
-| `app.js` | 11 | `app.disable('x-powered-by')` — 응답 헤더의 X-Powered-By: Express를 뺌 (21장) |
-| `app.js` | 13~20 | `app.use`로 ① 요청 로그 · ② `cors({ origin: 'http://localhost:3000' })` · ③ `express.json({ limit: '10kb' })` — 등록한 순서대로 실행 (11 · 12 · 18 · 22장) |
-| `app.js` | 22~25 | ④ `GET /` — 서버 확인도 `{ data: '공부 노트 API' }` (29장) |
-| `app.js` | 27 · 28 | ⑤ `app.use('/posts', postsRouter)` — 라우터 안의 경로 앞에 /posts가 붙음 (32장) |
-| `app.js` | 30~33 | ⑥ 없는 주소 — 맨 뒤의 미들웨어, 404와 `{ error: { message } }` (37장) |
-| `app.js` | 35~41 | ⑦ 오류 처리 — 매개변수 넷 `(err, req, res, next)`, `console.error(err.stack)`, 500이면 메시지를 바꿈 (23 · 37장) |
-| `middlewares/logger.js` | 3~11 | `res.on('finish', …)`에서 `req.method` · `req.originalUrl` · `res.statusCode` · 걸린 시간, 끝에서 `next()` (13장) |
-| `routes/posts.js` | 5 · 8 | `express.Router()` · posts.json을 읽은 배열 (32장) |
-| `routes/posts.js` | 10~24 | ① `router.get('/')` — `?q=`로 거르기, ② `router.get('/:slug')` — 없으면 404 (33장) |
-| `routes/posts.js` | 26~43 | ③ `router.post('/')` — `req.body ?? {}`, slug · title이 없으면 400, `Math.max`로 겹치지 않는 id, 201 (34장) |
-| `routes/posts.js` | 45~55 | ④ `router.patch('/:slug')` — 보낸 title · summary만 바꿈 (35장) |
-| `routes/posts.js` | 57~65 | ⑤ `router.delete('/:slug')` — `findIndex` · `splice`, `res.status(204).end()` (36장) |
-| `routes/posts.js` | 67 | `export default router` (32장) |
+| `sequelize-blog/db.js` | 4~19 | `new Sequelize(이름, 아이디, 비밀번호, { host, port, dialect: 'mysql', dialectOptions })` — 값은 process.env에서, `ssl`은 `DB_SSL`이 'true'일 때만 `{ minVersion: 'TLSv1.2', rejectUnauthorized: true }` (14장) |
+| `sequelize-blog/.env.example` | 전체 | TiDB Cloud의 값 이름(포트 4000 · `{prefix}.root` · `DB_SSL=true`)과 맨 아래 주석의 로컬 값 (15장) |
+| `sequelize-blog/models.js` | 5~19 | `sequelize.define` — id(primaryKey) · 열의 타입 · allowNull · unique, tableName · timestamps: false (16장) |
+| `sequelize-blog/models.js` | 22 · 23 | `User.hasMany(Post, { foreignKey: 'user_id' })` · `Post.belongsTo(User, …)` (17장) |
+| `sequelize-blog/sync.js` | 5 · 8 | `authenticate()` · `sync()` (14 · 18장) |
+| `sequelize-blog/crud.js` | 6~15 | ① `User.findAll()` · ② `findAll({ attributes, where })` (21장) |
+| `sequelize-blog/crud.js` | 17~23 | ③ `Post.create({ … })` (22장) |
+| `sequelize-blog/crud.js` | 25~34 | ④ `Post.update(값, { where })` · ⑤ `Post.destroy({ where })` (23장) |
+| `sequelize-blog/crud.js` | 36~50 | ⑥ `include: { model: User }` · ⑦ `include: { model: Post }`, 둘 다 `order: [['id', 'ASC']]` (24장) |
+| `mongoose-blog/models.js` | 5~25 | `new mongoose.Schema({ … })` · `author: { …ObjectId, ref: 'User' }` · `mongoose.model` (29장) |
+| `mongoose-blog/crud.js` | 6 | `mongoose.connect(process.env.MONGODB_URI, { dbName: 'study_blog' })` (28장) |
+| `mongoose-blog/crud.js` | 8~29 | ① create · ② find · findOne · ③ updateOne · ④ deleteOne (31장) |
+| `mongoose-blog/crud.js` | 31~37 | ⑤ `populate('author', 'name')` (32장) |
 
 ## 자주 하는 실수
 
 | 보이는 것 | 까닭 · 고치기 |
 |---|---|
-| curl이 끝나지 않음(`curl: (28) Operation timed out …`), 서버 터미널에도 아무것도 없음 | 미들웨어에서 응답도 보내지 않고 `next()`도 부르지 않음 — 응답하지 않는 미들웨어는 끝에서 `next()` (장표 10 · 44장) |
-| POST가 400 `slug와 title이 필요합니다` — 본문을 보냈는데도 | curl에서 `-H "Content-Type: application/json"`을 빠뜨림(그러면 express.json이 읽지 않아 req.body가 undefined), 또는 app.js에서 `express.json` 줄을 글 라우터 뒤로 옮김 (12 · 44장) |
-| 공부 노트 Console에 「… blocked by CORS policy …」 | 서버를 켜지 않았거나 DAY 50 서버를 켬(헤더 없음), 또는 페이지를 127.0.0.1로 엶 · origin 끝에 `/`를 붙임(`'http://localhost:3000/'` — 「… has a value 'http://localhost:3000/' that is not equal to the supplied origin.」) (17 · 19 · 44장) |
-| curl로는 되는데 브라우저에서만 막힘 | CORS는 브라우저가 응답 헤더를 보고 막는 것 — curl은 CORS를 보지 않음. 서버 로그에 200이 있으면 요청은 서버까지 왔음 (19장) |
-| 413 `request entity too large` | 본문이 10kb(10,240바이트)보다 큼 — `express.json({ limit: '10kb' })` (22장) |
-| 오류가 났는데 HTML과 스택이 그대로 옴 | 오류 처리 미들웨어가 없거나 매개변수를 셋으로 적음 — 넷이어야 오류 처리 미들웨어로 쓰임 (23 · 37장) |
-| 로그에 `GET /use-state 200`처럼 /posts가 빠져 찍힘 | 로그에 `req.url`을 씀 — 글 라우터 안에서는 /posts가 빠진 주소라 `req.originalUrl`을 씀 (13장 노트) |
-| 지우고 넣은 글의 id가 겹침 | 글 수(`posts.length + 1`)로 번호를 정함 — 오늘 코드는 `Math.max(0, ...posts.map((p) => p.id)) + 1` (34장) |
-| `Error: listen EADDRINUSE: address already in use :::8080` | DAY 50 서버나 다른 터미널의 서버가 8080을 쓰는 중 — 앞 서버를 Ctrl + C로 끔 (DAY 50) |
+| `npm run sync`가 연결에서 멈춤(TiDB Cloud) | `.env`를 Connect 창과 비교함 — `DB_PORT=4000`(3306이 아님) · `DB_USER` 앞의 접두사 · `DB_SSL=true`(TLS 필수) · Generate Password로 만든 비밀번호 · 허용된 IP (장표 15 · 45장) |
+| `Access denied for user 'root'@'localhost' (using password: YES)` | 내 컴퓨터의 MySQL에 붙을 때 `.env`의 DB_PASSWORD가 root 비밀번호와 다름 (장표 45장 노트) |
+| `Unknown database 'study_blog'` | DAY 43 · 44의 SQL 파일을 실행하지 않은 데이터베이스 — study_blog.sql → blog_users.sql 차례로 실행 |
+| `self-signed certificate in certificate chain` | 내 컴퓨터의 MySQL에 `DB_SSL=true`로 붙음 — 로컬은 `DB_SSL=false` (장표 15장) |
+| ``The `uri` parameter to `openUri()` must be a string, got "undefined"`` | `node crud.js`처럼 --env-file 없이 돌렸거나 `mongoose-blog/.env`가 없음 — `npm run crud` (장표 28 · 45장) |
+| `Could not connect to any servers in your MongoDB Atlas cluster. …` | 지금 IP가 Atlas의 IP 접근 목록에 없음 — DAY 46 17장처럼 지금 IP를 더하기 (장표 45장) |
+| ``Operation `posts.find()` buffering timed out after 10000ms`` | 연결하지 않은 채(또는 연결이 끝나기 전에 실패해) 모델을 씀 — connect 줄과 연결 문자열 확인 |
+| `User is not associated to Post!` | 관계(hasMany · belongsTo)를 적지 않은 모델로 include (장표 17 · 45장) |
+| `npm install` 뒤 「2 moderate severity vulnerabilities」 | sequelize 6.37.8이 쓰는 uuid 8.3.2 때문 — `npm audit fix --force`는 sequelize 3.30.0으로 바꾸므로 치지 않음 (장표 7장) |
+| Mongoose에서 넣은 글이 Atlas의 test에 보임 | connect에 dbName을 빼고 연결 문자열 끝에도 데이터베이스 이름이 없음 — `{ dbName: 'study_blog' }` (장표 28장) |
 
 ## 오늘의 예제 — 수업용으로 지은 것
 
-- 글 셋은 DAY 43 posts.json 그대로이고, 넣고 고치고 지우는 넷째 글 「Context API — 함께 쓰는 값」 → 「Context API — 전역 상태」는 DAY 44 queries.sql ③ · ④, DAY 52 crud.js ③ · ④와 같은 값입니다.
-- `no-such` · `post/use-state`(없는 글 · 틀린 주소), `big-post.json`의 「아주 긴 글」, `"{slug: 'a'}"`(따옴표 없는 키 — 틀린 JSON)는 오류를 보이려고 지은 값입니다.
-- 응답 메시지(「글을 찾을 수 없습니다」 · 「slug와 title이 필요합니다」 · 「없는 주소입니다」 · 「서버에서 오류가 났습니다」)와 로그 줄의 모양은 수업용으로 정한 것입니다. 「request entity too large」와 JSON을 읽지 못했을 때의 메시지(「Expected property name or '}' in JSON at position 1 (line 1 column 2)」)는 Express(body-parser)와 Node.js가 만든 글입니다.
-- 공부 노트(http://localhost:3000)는 DAY 42의 study-blog를 그대로 켠 것입니다 — 오늘은 Console에서 fetch를 쳐 볼 뿐, 공부 노트의 코드는 고치지 않습니다.
+- users의 김하늘 · 이바다 · 박별과 이메일, posts의 글 세 편은 DAY 44 blog_users.sql · DAY 43 study_blog.sql 그대로입니다. 넷째 글 「Context API — 함께 쓰는 값」(2026-11-14)은 DAY 44 queries.sql ③ · DAY 46 crud.js ②와 같은 글입니다.
+- blocked.js의 「제목 없음」 · 「주소가 겹치는 글」, validate.js의 「slug도 title도 없는 글」은 오류를 보이려고 지은 값입니다.
+- `mongoose-blog/.env.example`의 `cluster0.example.mongodb.net`은 MongoDB 문서(Connection Strings)의 예 주소입니다. `sequelize-blog/.env.example`의 `{host}` · `{prefix}.root` · `{password}`는 TiDB 문서(Connect to TiDB with Sequelize)의 자리 표시를 따른 것이고, 실제 값은 저마다의 Connect 창에 있습니다.
