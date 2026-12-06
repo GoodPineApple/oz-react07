@@ -1,0 +1,85 @@
+/* create-vite가 만든 index.css를 이 내용으로 바꿈 — 공부 노트 화면의 기본 모양 */
+:root {
+  font-family: "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  line-height: 1.6;
+  color: #1f2933;
+  background: #f3f6fb;
+}
+
+body {
+  margin: 0;
+}
+
+.main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+h1 {
+  margin: 0 0 12px;
+  font-size: 28px;
+}
+
+h2 {
+  margin: 0;
+  font-size: 19px;
+}
+
+/* 검색 칸 · 고치는 칸 */
+.search,
+.edit {
+  display: flex;
+  gap: 8px;
+}
+
+.search {
+  margin-bottom: 16px;
+}
+
+input {
+  flex: 1;
+  padding: 6px 10px;
+  border: 1px solid #c3ccd8;
+  border-radius: 8px;
+  font: inherit;
+}
+
+button {
+  padding: 6px 14px;
+  border: 1px solid #2563eb;
+  border-radius: 999px;
+  background: #fff;
+  color: #2563eb;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* 글 목록 — 글마다 흰 상자 */
+.post-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.post {
+  margin-bottom: 12px;
+  padding: 16px 20px;
+  border: 1px solid #dde3ea;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.post p {
+  margin: 6px 0;
+}
+
+.meta {
+  color: #5f6b7a;
+  font-size: 14px;
+}
+
+/* 받지 못했을 때의 알림 */
+.notice {
+  color: #b42318;
+}

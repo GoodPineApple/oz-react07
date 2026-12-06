@@ -1,8 +1,10 @@
-// app.js — 공부 노트 API : 미들웨어 · CORS · 글 라우터 (DAY51)
+// app.js — 공부 노트 API : 미들웨어 · CORS · 글 · 사용자 라우터 · MySQL 연결 (DAY53)
 import express from 'express';
 import cors from 'cors';
+import { sequelize } from './db.js';
 import logger from './middlewares/logger.js';
 import postsRouter from './routes/posts.js';
+import usersRouter from './routes/users.js';
 
 const app = express();
 const PORT = process.env.PORT || 8080;
@@ -24,8 +26,9 @@ app.get('/', (req, res) => {
   res.json({ data: '공부 노트 API' });
 });
 
-// ⑤ /posts로 시작하는 주소는 글 라우터로
+// ⑤ /posts는 글 라우터, /users는 사용자 라우터로
 app.use('/posts', postsRouter);
+app.use('/users', usersRouter);
 
 // ⑥ 위에서 아무도 응답하지 않은 요청 — 없는 주소
 app.use((req, res) => {
@@ -39,6 +42,10 @@ app.use((err, req, res, next) => {
   const message = status < 500 ? err.message : '서버에서 오류가 났습니다';
   res.status(status).json({ error: { message } });
 });
+
+// ⑧ 데이터베이스에 연결되는지 확인한 뒤 요청 받기 — 실패하면 여기서 멈춤
+await sequelize.authenticate();
+console.log('데이터베이스에 연결했습니다');
 
 app.listen(PORT, (error) => {
   if (error) throw error; // 포트를 이미 쓰는 중이면 여기서 멈춤
