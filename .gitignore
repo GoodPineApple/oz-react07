@@ -5,3 +5,4 @@ dist
 .firebase
 .firebaserc
 .DS_Store
+.env
