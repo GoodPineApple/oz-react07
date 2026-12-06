@@ -1,0 +1,8 @@
+{
+  "slug": "context-api",
+  "title": "Context API — 함께 쓰는 값",
+  "date": "2026-11-14",
+  "summary": "props 없이 여러 컴포넌트가 같은 값을 꺼내 씁니다.",
+  "tags": ["React", "전역 상태"],
+  "author_email": "sea@example.com"
+}

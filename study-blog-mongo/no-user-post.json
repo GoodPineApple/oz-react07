@@ -1,0 +1,7 @@
+{
+  "slug": "no-user",
+  "title": "글쓴이가 없는 글",
+  "date": "2026-11-25",
+  "summary": "users 컬렉션에 없는 사람의 글입니다.",
+  "author_email": "nobody@example.com"
+}
