@@ -17,6 +17,8 @@ npm run dev
 - 받은 코드는 고쳐도 됩니다. 다음 수업은 새 폴더로 받습니다.
 - 이 저장소에는 push하지 않습니다. 도전과제는 내 cafe-order 저장소에 push합니다.
 - DAY 43부터(데이터베이스)는 `study-blog/db` 폴더의 SQL 파일을 TiDB Cloud의 SQL Editor에 붙여 넣어 씁니다. `npm install` 은 하지 않아도 됩니다 — 그날 브랜치의 README를 봅니다.
+- DAY 46 · 47도 `study-blog/db` 폴더의 파일을 씁니다(DAY 46은 MongoDB Atlas · Compass). DAY 48부터(Node.js · Express)는 그날 폴더에 들어가 `npm install` 뒤 그날 브랜치의 README 차례대로 켭니다.
+- `.env`가 필요한 날은 `.env.example`을 `.env`로 복사해 내 값을 적습니다. `.env`는 어디에도 올리지 않습니다.
 
 ## 코드가 꼬였을 때
 
@@ -57,3 +59,12 @@ git clone -b day28 https://github.com/GoodPineApple/oz-react07.git day28-2
 | DAY 43 | 데이터베이스 개요 | `day43` |
 | DAY 44 | MySQL 기본 개념과 데이터 조회 | `day44` |
 | DAY 45 | 고급 SQL 및 최적화 | `day45` |
+| DAY 46 | MongoDB 개요 및 CRUD | `day46` |
+| DAY 47 | 데이터베이스 설계 및 트랜잭션 | `day47` |
+| DAY 48 | Node.js 개요 및 환경 설정 | `day48` |
+| DAY 49 | Node.js 비동기 처리 | `day49` |
+| DAY 50 | Express 기본 개념 및 라우팅 | `day50` |
+| DAY 51 | Middleware 및 API 설계 | `day51` |
+| DAY 52 | ORM | `day52` |
+| DAY 53 | MySQL 연동 및 실습 | `day53` |
+| DAY 54 | MongoDB 연동 및 실습 | `day54` |
