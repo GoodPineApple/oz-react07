@@ -68,3 +68,13 @@ git clone -b day28 https://github.com/GoodPineApple/oz-react07.git day28-2
 | DAY 52 | ORM | `day52` |
 | DAY 53 | MySQL 연동 및 실습 | `day53` |
 | DAY 54 | MongoDB 연동 및 실습 | `day54` |
+| DAY 55 | 비밀번호 암호화 및 인증 구현 | `day55` |
+| DAY 56 | 파일 업로드 및 Express 활용 | `day56` |
+| DAY 57 | API 오류 처리 및 테스트 | `day57` |
+| DAY 58 | API 문서화 및 AI 명세 · 테스트 초안 설계 | `day58` |
+| DAY 59 | In-memory DB 개념 및 Redis 기초 | `day59` |
+| DAY 60 | Redis 활용 | `day60` |
+| DAY 62 | EC2 서버 구축 및 Express API 배포 | `day62` |
+| DAY 63 | S3를 활용한 프론트엔드 배포 | `day63` |
+| DAY 64 | 도메인, HTTPS, Nginx 기초 | `day64` |
+| DAY 65 | 통합 배포 및 AI 배포 체크리스트 점검 | `day65` |
