@@ -6,7 +6,7 @@
 git clone -b day52 https://github.com/GoodPineApple/oz-react07.git day52
 ```
 
-오늘 쓰는 것은 `day52/sequelize-blog` · `day52/mongoose-blog` 입니다(장표 8장). 앞 수업의 폴더도 함께 들어 있습니다.
+오늘 쓰는 것은 `day52/sequelize-blog` · `day52/mongoose-blog` 입니다(장표 8장).
 
 ## 폴더
 
