@@ -6,7 +6,7 @@
 git clone -b day49 https://github.com/GoodPineApple/oz-react07.git day49
 ```
 
-오늘 쓰는 것은 `day49/async-basics` · `day49/blog-crawler` 입니다(장표 7장). 앞 수업의 폴더도 함께 들어 있습니다.
+오늘 쓰는 것은 `day49/async-basics` · `day49/blog-crawler` 입니다(장표 7장).
 
 ## 폴더
 
