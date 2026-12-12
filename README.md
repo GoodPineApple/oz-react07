@@ -6,7 +6,7 @@
 git clone -b day48 https://github.com/GoodPineApple/oz-react07.git day48
 ```
 
-오늘 쓰는 것은 `day48/node-basics` 입니다(장표 7장). 앞 수업의 폴더도 함께 들어 있습니다.
+오늘 쓰는 것은 `day48/node-basics` 입니다(장표 7장).
 
 ## 폴더
 
