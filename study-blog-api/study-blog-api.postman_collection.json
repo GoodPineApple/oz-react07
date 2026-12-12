@@ -1,0 +1,550 @@
+{
+  "info": {
+    "name": "study-blog-api DAY57",
+    "description": "공부 노트 API의 정상 · 실패 케이스를 짝으로 보내고 상태 코드와 응답 형식을 검사합니다. 시작 상태 — 윤구름(cloud@example.com)이 가입해 있고 context-api 글은 없음(DAY 56 끝). 끝에서 context-api를 지우므로 다시 돌릴 수 있습니다.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "글 목록 (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('상태 코드 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test('data는 글 배열', function () {",
+              "  pm.expect(pm.response.json().data).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/posts"
+      }
+    },
+    {
+      "name": "글 하나 (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('상태 코드 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test('data.slug는 use-state', function () {",
+              "  pm.expect(pm.response.json().data.slug).to.eql('use-state');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/posts/use-state"
+      }
+    },
+    {
+      "name": "없는 글 (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('상태 코드 404', function () {",
+              "  pm.response.to.have.status(404);",
+              "});",
+              "pm.test('메시지 — 글을 찾을 수 없습니다', function () {",
+              "  pm.expect(pm.response.json().error.message).to.eql('글을 찾을 수 없습니다');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/posts/no-such"
+      }
+    },
+    {
+      "name": "없는 주소 (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('상태 코드 404', function () {",
+              "  pm.response.to.have.status(404);",
+              "});",
+              "pm.test('메시지 — 없는 주소입니다', function () {",
+              "  pm.expect(pm.response.json().error.message).to.eql('없는 주소입니다');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/post/use-state"
+      }
+    },
+    {
+      "name": "로그인 (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('상태 코드 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "// 받은 토큰을 컬렉션 변수 token에 — 뒤 요청의 Authorization: Bearer {{token}}",
+              "pm.collectionVariables.set('token', pm.response.json().data.token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"cloud@example.com\",\n  \"password\": \"blue-cloud-2026\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "틀린 비밀번호 (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('상태 코드 401', function () {",
+              "  pm.response.to.have.status(401);",
+              "});",
+              "pm.test('메시지 — 이메일 또는 비밀번호가 맞지 않습니다', function () {",
+              "  pm.expect(pm.response.json().error.message).to.eql('이메일 또는 비밀번호가 맞지 않습니다');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"cloud@example.com\",\n  \"password\": \"blue-cloud-2025\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "토큰 없이 글 쓰기 (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('상태 코드 401', function () {",
+              "  pm.response.to.have.status(401);",
+              "});",
+              "pm.test('WWW-Authenticate 헤더가 있음', function () {",
+              "  pm.response.to.have.header('WWW-Authenticate');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/posts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"slug\": \"context-api\",\n  \"title\": \"Context API — 함께 쓰는 값\",\n  \"date\": \"2026-11-14\",\n  \"summary\": \"props 없이 여러 컴포넌트가 같은 값을 꺼내 씁니다.\",\n  \"user_id\": 2\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "빈 본문으로 글 쓰기 (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('상태 코드 400', function () {",
+              "  pm.response.to.have.status(400);",
+              "});",
+              "pm.test('메시지 — slug · title · date · summary가 필요합니다', function () {",
+              "  pm.expect(pm.response.json().error.message).to.eql('slug · title · date · summary가 필요합니다');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/posts",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "JSON 형식이 틀린 본문 (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('상태 코드 400', function () {",
+              "  pm.response.to.have.status(400);",
+              "});",
+              "pm.test('메시지 — JSON 형식이 올바르지 않습니다', function () {",
+              "  pm.expect(pm.response.json().error.message).to.eql('JSON 형식이 올바르지 않습니다');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/posts",
+        "body": {
+          "mode": "raw",
+          "raw": "{slug: 'a'}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "글 쓰기 (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('상태 코드 201', function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "pm.test('data.slug는 context-api', function () {",
+              "  pm.expect(pm.response.json().data.slug).to.eql('context-api');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/posts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"slug\": \"context-api\",\n  \"title\": \"Context API — 함께 쓰는 값\",\n  \"date\": \"2026-11-14\",\n  \"summary\": \"props 없이 여러 컴포넌트가 같은 값을 꺼내 씁니다.\",\n  \"user_id\": 2\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "같은 slug로 글 쓰기 (409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('상태 코드 409', function () {",
+              "  pm.response.to.have.status(409);",
+              "});",
+              "pm.test('메시지 — 이미 있는 slug입니다', function () {",
+              "  pm.expect(pm.response.json().error.message).to.eql('이미 있는 slug입니다');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/posts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"slug\": \"context-api\",\n  \"title\": \"Context API — 함께 쓰는 값\",\n  \"date\": \"2026-11-14\",\n  \"summary\": \"props 없이 여러 컴포넌트가 같은 값을 꺼내 씁니다.\",\n  \"user_id\": 2\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "남의 글 고치기 (403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('상태 코드 403', function () {",
+              "  pm.response.to.have.status(403);",
+              "});",
+              "pm.test('메시지 — 내 글만 고칠 수 있습니다', function () {",
+              "  pm.expect(pm.response.json().error.message).to.eql('내 글만 고칠 수 있습니다');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/posts/use-state",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Context API — 전역 상태\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "내 글 고치기 (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('상태 코드 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test('제목이 바뀜', function () {",
+              "  pm.expect(pm.response.json().data.title).to.eql('Context API — 전역 상태');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/posts/context-api",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Context API — 전역 상태\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "내 글 지우기 (204)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('상태 코드 204', function () {",
+              "  pm.response.to.have.status(204);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{base_url}}/posts/context-api"
+      }
+    },
+    {
+      "name": "지운 글 읽기 (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('상태 코드 404', function () {",
+              "  pm.response.to.have.status(404);",
+              "});",
+              "pm.test('메시지 — 글을 찾을 수 없습니다', function () {",
+              "  pm.expect(pm.response.json().error.message).to.eql('글을 찾을 수 없습니다');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/posts/context-api"
+      }
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// 모든 요청 뒤에 — 응답 형식 검사 (실패는 { error: { message } }, 성공은 { data }, 204는 본문 없음)",
+          "if (pm.response.code >= 400) {",
+          "  pm.test('실패 응답은 { error: { message } }', function () {",
+          "    pm.expect(pm.response.json().error).to.have.property('message');",
+          "  });",
+          "} else if (pm.response.code !== 204) {",
+          "  pm.test('성공 응답은 { data }', function () {",
+          "    pm.expect(pm.response.json()).to.have.property('data');",
+          "  });",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+// routes/posts.js — 글 라우터 : /posts로 시작하는 주소 (DAY57 — 실패는 httpError를 던짐)
+import express from 'express';
+import { User, Post } from '../models.js';
+import requireAuth from '../middlewares/auth.js';
+import upload from '../middlewares/upload.js';
+import { httpError } from '../errors.js';
+
+const router = express.Router();
+
+// ① 글 목록 — GET /posts, 제목으로 거르기 — GET /posts?q=use
+router.get('/', async (req, res) => {
+  const { q } = req.query;
+  const posts = await Post.findAll({
+    include: { model: User, attributes: ['name'] }, // 글쓴이 이름 — JOIN
+    order: [['id', 'ASC']],
+  });
+  const found = q ? posts.filter((p) => p.title.includes(q)) : posts;
+  res.json({ data: found });
+});
+
+// ② 글 하나 — GET /posts/use-state
+router.get('/:slug', async (req, res) => {
+  const post = await Post.findOne({
+    where: { slug: req.params.slug },
+    include: { model: User, attributes: ['name'] },
+  });
+  if (!post) throw httpError(404, '글을 찾을 수 없습니다');
+  res.json({ data: post });
+});
+
+// ③ 글 쓰기 — POST /posts (로그인 필요 — 글쓴이는 토큰의 사람)
+router.post('/', requireAuth, async (req, res) => {
+  const { slug, title, date, summary } = req.body ?? {};
+  if (!slug || !title || !date || !summary) {
+    throw httpError(400, 'slug · title · date · summary가 필요합니다');
+  }
+  try {
+    const maxId = await Post.max('id'); // 가장 큰 번호 — 글이 없으면 null
+    const post = await Post.create({
+      id: (maxId ?? 0) + 1, // 지운 글이 있어도 겹치지 않는 번호
+      slug: slug,
+      title: title,
+      date: date,
+      summary: summary,
+      user_id: req.user.id, // 본문의 user_id가 아니라 토큰으로 확인한 사람
+    });
+    res.status(201).json({ data: post });
+  } catch (error) {
+    // MySQL이 거절한 값 — 겹치는 slug(UNIQUE)는 409, 없는 글쓴이(외래키)는 400
+    if (error.name === 'SequelizeUniqueConstraintError') {
+      throw httpError(409, '이미 있는 slug입니다');
+    }
+    if (error.name === 'SequelizeForeignKeyConstraintError') {
+      throw httpError(400, '없는 사용자입니다');
+    }
+    throw error; // 그 밖의 오류는 그대로 — ⑦이 500
+  }
+});
+
+// ④ 글 고치기 — PATCH /posts/context-api (로그인 필요 — 내 글만)
+router.patch('/:slug', requireAuth, async (req, res) => {
+  const post = await Post.findOne({ where: { slug: req.params.slug } });
+  if (!post) throw httpError(404, '글을 찾을 수 없습니다');
+  if (post.user_id !== req.user.id) throw httpError(403, '내 글만 고칠 수 있습니다');
+  const { title, summary } = req.body ?? {};
+  if (title) post.title = title;
+  if (summary) post.summary = summary;
+  await post.save(); // 바뀐 칸만 UPDATE
+  res.json({ data: post });
+});
+
+// ⑤ 글 지우기 — DELETE /posts/context-api (로그인 필요 — 내 글만, 204는 본문 없이)
+router.delete('/:slug', requireAuth, async (req, res) => {
+  const post = await Post.findOne({ where: { slug: req.params.slug } });
+  if (!post) throw httpError(404, '글을 찾을 수 없습니다');
+  if (post.user_id !== req.user.id) throw httpError(403, '내 글만 지울 수 있습니다');
+  await post.destroy(); // 찾은 행을 DELETE
+  res.status(204).end();
+});
+
+// 내 글 확인 — 글을 찾아 요청한 사람의 글이면 req.post에 담고 다음으로 (⑥에서 씀)
+async function findMyPost(req, res, next) {
+  const post = await Post.findOne({ where: { slug: req.params.slug } });
+  if (!post) throw httpError(404, '글을 찾을 수 없습니다');
+  if (post.user_id !== req.user.id) {
+    throw httpError(403, '내 글에만 그림을 올릴 수 있습니다');
+  }
+  req.post = post; // 뒤의 라우트 함수가 쓸 글
+  next();
+}
+
+// ⑥ 대표 그림 올리기 — POST /posts/context-api/cover (로그인 필요 — 내 글만)
+router.post(
+  '/:slug/cover',
+  requireAuth, // 토큰 확인 — 없거나 틀리면 401
+  findMyPost, // 내 글 확인 — 없는 글 404, 남의 글 403 (파일을 받기 전에)
+  upload.single('cover'), // cover 필드의 파일 하나를 uploads에 저장 — req.file
+  async (req, res) => {
+    if (!req.file) throw httpError(400, 'cover 필드에 그림 파일이 필요합니다');
+    req.post.cover_url = `/uploads/${req.file.filename}`; // 그림을 받을 주소
+    await req.post.save(); // 바뀐 칸만 UPDATE
+    res.json({ data: req.post });
+  },
+);
+
+export default router;
