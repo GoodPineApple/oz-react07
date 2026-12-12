@@ -1,0 +1,21 @@
+{
+  "name": "redis-basics",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "set-get": "node --env-file=.env set-get.js",
+    "del": "node --env-file=.env del.js",
+    "expire": "node --env-file=.env expire.js",
+    "json": "node --env-file=.env json.js",
+    "peek": "node --env-file=.env peek.js",
+    "list": "node --env-file=.env list.js",
+    "set": "node --env-file=.env set.js",
+    "sorted-set": "node --env-file=.env sorted-set.js",
+    "hash": "node --env-file=.env hash.js",
+    "keys": "node --env-file=.env keys.js"
+  },
+  "dependencies": {
+    "redis": "^6.4.0"
+  }
+}
