@@ -6,7 +6,7 @@
 git clone -b day50 https://github.com/GoodPineApple/oz-react07.git day50
 ```
 
-오늘 쓰는 것은 `day50/study-blog-api` 입니다(장표 8장). 앞 수업의 폴더도 함께 들어 있습니다.
+오늘 쓰는 것은 `day50/study-blog-api` 입니다(장표 8장).
 
 ## 폴더
 
