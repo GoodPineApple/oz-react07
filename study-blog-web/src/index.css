@@ -1,0 +1,91 @@
+/* 공부 노트 화면의 기본 모양 (DAY 31 posts-react와 같은 색 · 간격) */
+:root {
+  font-family: "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  line-height: 1.6;
+  color: #1f2933;
+  background: #f3f6fb;
+}
+
+body {
+  margin: 0;
+}
+
+.header,
+.main,
+.footer {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 20px 24px;
+}
+
+/* 머리말 — 이름 */
+.header {
+  border-bottom: 1px solid #dde3ea;
+}
+
+.logo {
+  color: #1f2933;
+  font-size: 20px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.footer {
+  color: #5f6b7a;
+  font-size: 14px;
+  border-top: 1px solid #dde3ea;
+}
+
+h1 {
+  margin: 0 0 12px;
+  font-size: 28px;
+}
+
+a {
+  color: #2563eb;
+}
+
+/* 글 목록 */
+.post-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: #fff;
+  border: 1px solid #dde3ea;
+  border-radius: 12px;
+}
+
+.post-list li {
+  padding: 12px 16px;
+  border-bottom: 1px solid #eef1f5;
+}
+
+.post-list li:last-child {
+  border-bottom: none;
+}
+
+.post-list a {
+  color: #1f2933;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.post-list p {
+  margin: 4px 0 0;
+}
+
+/* 날짜 · 글쓴이 */
+.meta {
+  margin: 0 0 4px;
+  color: #2563eb;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* 받지 못했을 때의 안내 */
+.notice {
+  padding: 12px 16px;
+  background: #fff4e5;
+  border: 1px solid #f5c27a;
+  border-radius: 10px;
+}
