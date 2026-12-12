@@ -1,70 +1,153 @@
-# 7기 수업 코드
+# DAY 63 · S3를 활용한 프론트엔드 배포
 
-수업마다 브랜치 하나에 그날 수업의 완성 코드가 들어 있습니다. 받아서 켜 보고 장표의 코드와 비교합니다. 코드는 main이 아니라 `dayNN` 브랜치에 있습니다.
-
-## 코드 받기
-
-`oz-react` 폴더의 터미널에서 칩니다. `day28` 두 곳만 그날 번호로 바꿉니다.
+수업 시작 전에 `oz-react` 폴더의 터미널에서 칩니다.
 
 ```bash
-git clone -b day28 https://github.com/GoodPineApple/oz-react07.git day28
-cd day28/hello-react
-npm install
-npm run dev
+git clone -b day63 https://github.com/GoodPineApple/oz-react07.git day63
 ```
 
-- `oz-react` 폴더는 수업 코드를 모아 두는 폴더입니다. `oz-lecture` 밖에 새로 만들고 VS Code로 엽니다.
-- 받은 코드는 고쳐도 됩니다. 다음 수업은 새 폴더로 받습니다.
-- 이 저장소에는 push하지 않습니다. 도전과제는 내 cafe-order 저장소에 push합니다.
-- DAY 43부터(데이터베이스)는 `study-blog/db` 폴더의 SQL 파일을 TiDB Cloud의 SQL Editor에 붙여 넣어 씁니다. `npm install` 은 하지 않아도 됩니다 — 그날 브랜치의 README를 봅니다.
-- DAY 46 · 47도 `study-blog/db` 폴더의 파일을 씁니다(DAY 46은 MongoDB Atlas · Compass). DAY 48부터(Node.js · Express)는 그날 폴더에 들어가 `npm install` 뒤 그날 브랜치의 README 차례대로 켭니다.
-- `.env`가 필요한 날은 `.env.example`을 `.env`로 복사해 내 값을 적습니다. `.env`는 어디에도 올리지 않습니다.
+오늘 쓰는 것은 `day63/study-blog-web` · `day63/study-blog-api` 입니다(장표 8장).
 
-## 코드가 꼬였을 때
+## 폴더
 
-맨 끝 폴더 이름을 `day28-2`처럼 바꿔 다시 받으면 강사가 올린 최신 코드가 새 폴더에 들어옵니다.
-
-```bash
-git clone -b day28 https://github.com/GoodPineApple/oz-react07.git day28-2
-```
-
-## 자주 나오는 오류
-
-| 오류 | 까닭 · 고치는 법 |
+| 폴더 · 파일 | 쓰는 곳 |
 |---|---|
-| `fatal: destination path 'oz-react07' already exists …` | 맨 끝 폴더 이름을 안 적음 — `day29`처럼 적습니다 |
-| `fatal: destination path 'day28' already exists …` | 같은 이름의 폴더가 있음 — 끝 이름을 `day28-2`로 바꿉니다 |
-| `fatal: Remote branch day99 not found in upstream origin` | 브랜치 이름이 틀림 — 아래 목록에서 번호를 확인합니다 |
-| `npm error enoent Could not read package.json` | 프로젝트 폴더 밖 — `cd hello-react`처럼 들어갑니다 |
+| `study-blog-web/` | **새 화면** — Vite + React + React Router. S3에 올릴 dist를 만드는 폴더 (장표 17~23장) |
+| `study-blog-web/.env.example` | `VITE_API_URL=http://localhost:8080` — 복사해서 `.env.local`을 만들고 EC2의 주소로 고침 (18장) |
+| `study-blog-web/src/api.js` | `import.meta.env.VITE_API_URL`을 `API_URL`로 내보냄 (18 · 45장) |
+| `study-blog-web/src/pages/PostsPage.jsx` | 주소 `/` — `GET /posts`로 글 목록 (19장) |
+| `study-blog-web/src/pages/PostPage.jsx` | 주소 `/posts/:slug` — `GET /posts/:slug`로 글 하나 |
+| `study-blog-web/src/App.jsx` · `main.jsx` · `components/Layout.jsx` · `pages/NotFoundPage.jsx` · `index.css` | DAY 31 posts-react와 같은 짜임 (45장) |
+| `study-blog-api/` | **11판** — DAY 62의 10판에서 아래 두 파일만 바뀜 |
+| `study-blog-api/app.js` | 26~27번 줄 ② CORS — `origin: process.env.CORS_ORIGIN \|\| 'http://localhost:3000'` (39장) |
+| `study-blog-api/.env.example` | 끝에 세 줄 — CORS_ORIGIN 설명 두 줄과 `# CORS_ORIGIN=http://{버킷 이름}.s3-website.ap-northeast-2.amazonaws.com` (39 · 40장) |
+| `study-blog-api/` 나머지 | DAY 62 10판 그대로(routes · middlewares · db.js · redis.js · errors.js · models.js · openapi.json · Postman 컬렉션 · package.json · package-lock.json · SQL · 본문 JSON · 그림) |
 
-## 브랜치 목록
+`node_modules` · `dist` · `.env` · `.env.local` · `uploads`는 들어 있지 않습니다.
 
-| 수업 | 주제 | 브랜치 |
+### study-blog-web을 새로 둔 까닭
+
+- 커리큘럼 「React 빌드 파일 배포」 · 「프론트엔드와 백엔드가 분리된 배포 방식」 — S3에 올린 화면이 EC2의 API를 불러야 합니다. 앞 날의 React 앱(DAY 27~42) 가운데 study-blog-api를 부르는 앱이 없어(DAY 31 · 38 · 39는 JSONPlaceholder, DAY 33~37은 Firebase · Supabase), DAY 31 posts-react의 짜임으로 study-blog-api의 글을 보여 주는 작은 앱을 만들었습니다. 쓰는 문법은 앞 날에 배운 것뿐입니다 — useState · useEffect · fetch(DAY 29~31), BrowserRouter · Routes · Route · Link · useParams(DAY 31), `import.meta.env.VITE_…`(DAY 33).
+- DAY 42 study-blog(Next.js)는 글이 `lib/posts.ts`에 있어 API를 부르지 않고, Next.js를 정적 호스팅에 올리려면 `next.config`의 `output: 'export'`로 바꿔야 합니다(Next.js 문서 Static Exports). 오늘은 DAY 27 42장 · DAY 34 48장 · DAY 61 39장에서 본 Vite의 dist를 그대로 올립니다.
+- 패키지 범위(package.json)는 DAY 31 posts-react와 같고, 2026년 11월 26일 `npm install`로 react 19.3.1 · react-router 8.5.3 · vite 8.3.8을 받았습니다(package-lock.json).
+
+### 11판에서 두 파일을 바꾼 까닭
+
+- **app.js ②** — 10판은 `cors({ origin: 'http://localhost:3000' })`라 S3 웹 사이트 엔드포인트에서 연 화면은 응답을 읽지 못합니다(장표 37장 — 같은 줄의 서버로 받은 Console 오류). 버킷 이름이 사람마다 다르고 DAY 64에서 도메인 · HTTPS를 붙이면 화면 주소가 또 바뀌므로, 주소를 코드에 적지 않고 서버의 `.env`에 `CORS_ORIGIN`으로 둡니다. 없으면 10판처럼 `http://localhost:3000` — `app.js` 15번 줄의 `process.env.PORT || 8080`과 같은 꼴입니다. 주석까지 두 줄이라 다른 줄 번호는 10판과 같습니다.
+- **.env.example** — 서버의 `.env`에 더할 `CORS_ORIGIN` 줄을 주석으로 적어 두었습니다. 서버에서 맨 앞 `# `를 지우고 `{버킷 이름}`을 내 버킷 이름으로 적습니다.
+- API의 주소 · 응답은 바뀌지 않아 openapi.json · Postman 컬렉션은 10판 그대로입니다.
+- 내 컴퓨터의 `.env`에는 `CORS_ORIGIN`이 없어 10판과 같이 동작합니다. 내 컴퓨터에서 `npm run dev`(http://localhost:5173)로 study-blog-web을 열어 API를 부를 때는 내 `.env`에 `CORS_ORIGIN=http://localhost:5173`을 적습니다.
+
+## 준비 (장표 8장)
+
+1. **AWS 콘솔** — DAY 61의 IAM 사용자 developer01로 로그인하고, 오른쪽 위 리전이 아시아 태평양(서울)인지 봅니다(버킷의 리전은 만든 뒤 바꿀 수 없음).
+2. **EC2** — DAY 62의 인스턴스가 실행 중인지, 콘솔의 퍼블릭 IPv4 주소(아래 `공인IP`)를 확인합니다. 인스턴스를 중지했다가 시작했다면 주소가 바뀌었습니다.
+3. **GitHub** — study-blog-api 11판의 `app.js` · `.env.example`을 DAY 62에 만든 내 study-blog-api 저장소에 올립니다(VS Code 소스 제어 — 커밋 · 변경 내용 동기화).
+4. **터미널** — `study-blog-web` 폴더에서 `npm install`. Node.js는 DAY 27의 26 LTS.
+
+## S3 버킷 만들기와 공개 설정 (장표 26~31장)
+
+메뉴 이름은 AWS 문서(한국어 판)의 이름이고, 장표의 화면 그림은 앞선 수업 때의 콘솔이라 지금 화면의 글자 · 자리가 조금 다를 수 있습니다.
+
+| 차례 | 콘솔에서 | 고르는 값 |
 |---|---|---|
-| DAY 28 | React 개요 및 JSX | `day28` |
-| DAY 29 | React 상태 관리 기초 | `day29` |
-| DAY 30 | 리스트 렌더링과 폼 처리 | `day30` |
-| DAY 31 | React Router와 페이지 흐름 | `day31` |
-| DAY 32 | React 스타일링 | `day32` |
-| DAY 33 | Firebase 개요 및 인증 | `day33` |
-| DAY 34 | Firebase 데이터 연동 및 배포 기초 | `day34` |
-| DAY 35 | 상태 흐름 점검 및 인증 연동 강화 | `day35` |
-| DAY 36 | Supabase와 서비스 완성 | `day36` |
-| DAY 37 | Context API와 전역 상태 관리 개념 | `day37` |
-| DAY 38 | React 상태 관리 | `day38` |
-| DAY 39 | 커스텀 훅과 React 성능 최적화 기초 | `day39` |
-| DAY 40 | Next.js 기초와 SEO/GEO | `day40` |
-| DAY 41 | TypeScript 기초와 React 적용 | `day41` |
-| DAY 42 | 프론트엔드 최종 정리 | `day42` |
-| DAY 43 | 데이터베이스 개요 | `day43` |
-| DAY 44 | MySQL 기본 개념과 데이터 조회 | `day44` |
-| DAY 45 | 고급 SQL 및 최적화 | `day45` |
-| DAY 46 | MongoDB 개요 및 CRUD | `day46` |
-| DAY 47 | 데이터베이스 설계 및 트랜잭션 | `day47` |
-| DAY 48 | Node.js 개요 및 환경 설정 | `day48` |
-| DAY 49 | Node.js 비동기 처리 | `day49` |
-| DAY 50 | Express 기본 개념 및 라우팅 | `day50` |
-| DAY 51 | Middleware 및 API 설계 | `day51` |
-| DAY 52 | ORM | `day52` |
-| DAY 53 | MySQL 연동 및 실습 | `day53` |
-| DAY 54 | MongoDB 연동 및 실습 | `day54` |
+| ② 버킷 만들기 | S3 → 왼쪽 「범용 버킷」 → 「버킷 만들기」 | AWS 리전 아시아 태평양(서울) · 버킷 이름 `study-blog-web-…`(뒤에 겹치지 않을 소문자 · 숫자) · 객체 소유권 ACL 비활성화(기본값) · 버전 관리 · 암호화는 기본값 · 버킷 네임스페이스를 묻으면 기본값(전역) |
+| ③ 업로드 | 버킷 → 「객체」 → 「업로드」 | Finder · 파일 탐색기에서 **dist 폴더를 열고** 안의 `index.html` · `favicon.svg` · `assets` 폴더를 골라 끌어 놓기 → 「업로드」 (dist 폴더째 올리면 키 앞에 `dist/`가 붙어 404) |
+| ④ 퍼블릭 액세스 차단 | 버킷 → 「권한」 → 「퍼블릭 액세스 차단(버킷 설정)」 → 「편집」 | 「모든 퍼블릭 액세스 차단」 선택 취소 → 「변경 사항 저장」. 계정 수준 안내가 보이면 S3 왼쪽의 계정 설정에서도 해제 |
+| ⑤-1 버킷 정책 | 버킷 → 「권한」 → 「버킷 정책」 → 「편집」 | 아래 「버킷 정책」의 JSON을 붙여 넣고 `버킷이름`을 내 버킷 이름으로 → 「변경 사항 저장」 |
+| ⑤-2 정적 웹 사이트 호스팅 | 버킷 → 「속성」 → 맨 아래 「정적 웹 사이트 호스팅」 → 「편집」 | 활성화 · 호스팅 유형 정적 웹 사이트 호스팅 · 인덱스 문서 `index.html` · **오류 문서 `index.html`** → 「변경 사항 저장」 |
+| 주소 | 버킷 → 「속성」 → 맨 아래 「버킷 웹 사이트 엔드포인트」 | `http://버킷이름.s3-website.ap-northeast-2.amazonaws.com` — 오늘 화면의 주소 · 서버의 `CORS_ORIGIN` 값 |
+
+- 퍼블릭 액세스 차단은 버킷을 만들 때 그 페이지에서 풀어도 됩니다(장표 3 · 27장 그림).
+- 오류 문서를 `index.html`로 두는 까닭 — `/posts/use-state` 같은 주소에는 버킷에 파일이 없어 S3가 404를 돌려주는데, 오류 문서를 `index.html`로 두면 404와 함께 앱이 열려 React Router가 그 주소의 페이지를 그립니다(장표 41장).
+- 웹 사이트 엔드포인트는 HTTP만 됩니다(HTTPS는 DAY 64).
+
+## 버킷 정책
+
+AWS 문서(Setting permissions for website access)의 예와 같고, 버킷 이름 자리만 `버킷이름`으로 적었습니다. 누구나(`"Principal": "*"`) 읽기(`s3:GetObject`)만 합니다 — 올리기 · 지우기(PutObject · DeleteObject)는 넣지 않습니다(장표 29장).
+
+```json
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "PublicReadGetObject",
+            "Effect": "Allow",
+            "Principal": "*",
+            "Action": [
+                "s3:GetObject"
+            ],
+            "Resource": [
+                "arn:aws:s3:::버킷이름/*"
+            ]
+        }
+    ]
+}
+```
+
+## 배포 차례
+
+장표의 명령(21 · 40 · 46장)이 이 블록을 그대로 씁니다. `공인IP`는 EC2 콘솔의 퍼블릭 IPv4 주소, `버킷이름`은 내 버킷의 이름입니다. ①과 ⑦은 내 컴퓨터, ⑥은 SSH로 접속한 서버(DAY 62 20장)에서 칩니다. ②~⑤는 위 표의 콘솔 차례입니다.
+
+```bash
+# ① 내 컴퓨터 — 화면 빌드 (study-blog-web 폴더에서, .env.local의 VITE_API_URL은 http://공인IP:8080)
+npm install
+cp .env.example .env.local
+npm run build
+grep -o 'http://[a-z0-9.]*:8080' dist/assets/*.js
+# ②~⑤ S3 콘솔 — 버킷 만들기 · dist 안의 파일 업로드 · 퍼블릭 액세스 차단 끄기 · 버킷 정책 · 정적 웹 사이트 호스팅 (위 표)
+# ⑥ 서버 — 11판 코드 받기와 CORS_ORIGIN (내 컴퓨터에서 11판을 GitHub에 올린 뒤)
+cd ~/study-blog-api
+git pull
+nano .env
+cut -d= -f1 .env
+pm2 restart study-blog-api
+# ⑦ 내 컴퓨터 — API가 S3 주소를 허락하는지 (Windows PowerShell은 curl.exe)
+curl -i -H "Origin: http://버킷이름.s3-website.ap-northeast-2.amazonaws.com" http://공인IP:8080/
+```
+
+차례마다 볼 것
+
+| 차례 | 이렇게 되면 됨 (장표) |
+|---|---|
+| ① 빌드 | `cp` 뒤 VS Code로 `.env.local`의 마지막 줄을 `VITE_API_URL=http://공인IP:8080`으로 고치고(끝에 `/` 없이) `npm run build` → `dist/index.html` · `dist/assets/index-….js` · `….css` · `dist/favicon.svg`. `grep`이 `http://공인IP:8080`을 찍으면 됨 — `http://localhost:8080`이 나오면 고치지 않고 빌드한 것. Windows는 `copy .env.example .env.local`도 되고, grep 대신 VS Code에서 `dist/assets`의 JS 파일을 열어 `:8080`을 찾음 (18 · 20 · 21장) |
+| ②~⑤ 콘솔 | 위 표 그대로. 객체 탭 맨 위에 `index.html` · `favicon.svg` · `assets/`가 보이면 업로드 끝 (26~31장) |
+| ⑥ 서버 | `git pull`로 11판을 받고 `nano .env`로 맨 아래에 `CORS_ORIGIN=http://버킷이름.s3-website.ap-northeast-2.amazonaws.com`(웹 사이트 엔드포인트 그대로, 끝에 `/` 없이)을 더함 → Ctrl + O · Enter · Ctrl + X. `cut -d= -f1 .env`에 `CORS_ORIGIN` 줄이 보이면 `pm2 restart study-blog-api` (39 · 40장) |
+| ⑦ 확인 | 응답 헤더에 `Access-Control-Allow-Origin: http://버킷이름.s3-website.ap-northeast-2.amazonaws.com`, 본문 `{"data":"공부 노트 API"}`. 브라우저로 웹 사이트 엔드포인트를 열어 글 목록 → 글 제목 → 새로고침해도 글 화면 (41 · 47 · 48장) |
+
+- S3에서 연 화면이 하얗거나 글이 나오지 않으면 개발자 도구의 Console부터 봅니다 — `blocked by CORS policy`면 ⑥, `net::ERR_CONNECTION_REFUSED`면 EC2의 PM2 · 보안 그룹(DAY 62 39 · 40장), 403이면 ④ · ⑤-1.
+- 서버의 `.env`만 고쳤다면 `pm2 restart study-blog-api` 한 줄이면 됩니다(켤 때마다 `.env`를 다시 읽음 — DAY 62 33장).
+
+## 화면을 고친 뒤 다시 배포 (장표 42장)
+
+1. `study-blog-web`에서 `npm run build` — JS 파일 이름(`index-….js`)이 바뀝니다.
+2. S3 객체 탭에서 옛 `assets`의 파일을 골라 「삭제」(또는 버킷 목록에서 버킷을 고르고 「비우기」 → 버킷 이름 입력).
+3. dist 안의 파일을 다시 업로드 — `index.html`은 같은 키라 새 파일로 바뀝니다(버전 관리는 기본으로 꺼져 있음).
+4. 웹 사이트 엔드포인트를 새로고침해 바뀐 화면을 봅니다.
+
+EC2 인스턴스를 중지했다가 시작하면 공인 IP가 바뀌므로 `.env.local`의 `VITE_API_URL`을 새 주소로 고쳐 1~4를 다시 합니다(서버의 `CORS_ORIGIN`은 버킷이 그대로라 그대로).
+
+## 자주 하는 실수 (장표 32 · 37 · 49장)
+
+| 보이는 것 | 까닭 · 고치기 |
+|---|---|
+| 엔드포인트가 403 Forbidden | 퍼블릭 액세스 차단을 풀지 않았거나(계정 수준 포함) 버킷 정책이 없음 · Resource의 버킷 이름이 다름 — ④ · ⑤-1 |
+| 엔드포인트가 404 Not Found | dist 폴더째 올려 맨 위에 `index.html`이 없음 · 정적 웹 사이트 호스팅을 켜지 않음 — 객체를 지우고 dist 안의 파일을 다시, ⑤-2 |
+| 400 Malformed Request | 주소의 리전이 버킷의 리전과 다름 — 서울 버킷은 `s3-website.ap-northeast-2` |
+| 버킷 정책 저장 때 `Policy has invalid resource` | Resource의 버킷 이름이 내 버킷과 다름 |
+| 버킷 정책이 저장되지 않음 | 퍼블릭 액세스 차단이 켜져 있음 — ④ 먼저 |
+| 화면에 「글 목록을 받지 못했습니다 (Failed to fetch)」 | Console에 `blocked by CORS policy` — 서버 `.env`의 `CORS_ORIGIN`이 없거나 끝에 `/`가 있음, `pm2 restart`를 하지 않음. `net::ERR_CONNECTION_REFUSED` — API가 꺼져 있음 · 주소가 틀림 |
+| S3 화면에 글이 나오지 않고 Network에 `localhost:8080` 요청이 보임 | `VITE_API_URL=http://localhost:8080`인 채 빌드함 — 보는 사람의 컴퓨터에 요청함. `http://공인IP:8080`으로 고쳐 다시 빌드 · 업로드 |
+| `/posts/use-state`에서 새로고침하면 404 화면 | 오류 문서를 비워 둠 — ⑤-2에서 오류 문서 `index.html` |
+| 버킷 이름을 만들 수 없음 | 이미 누가 쓰는 이름 · 대문자 · 밑줄 — 소문자 · 숫자 · 하이픈으로 다른 이름 |
+
+## 요금과 버킷 정리 (2026년 11월 26일 기준, 장표 14장)
+
+- 서울 리전 S3 Standard — 저장 GB당 한 달 USD 0.025, PUT · COPY · POST · LIST 1,000건에 USD 0.0045, GET 1,000건에 USD 0.00035, 인터넷으로 내보낸 데이터는 모든 서비스를 합쳐 한 달 100 GB까지 무료(aws.amazon.com/s3/pricing). 콘솔에서 목록을 보는 요청도 요금에 들어갑니다.
+- 오늘 올리는 dist는 270,211바이트라 저장 요금은 한 달 1센트보다 훨씬 적고, 무료 플랜에서는 청구 없이 크레딧이 줄어듭니다(DAY 61 19장).
+- **DAY 64 · 65에도 이 버킷을 쓰므로 지우지 않습니다.** 지울 때는 버킷을 비운 뒤 삭제합니다. 지운 버킷 이름은 다른 계정이 다시 만들 수 있습니다(AWS 문서).
+
+## 오늘의 이름 — 수업용으로 정한 것
+
+- 버킷 이름 `study-blog-web-…`의 앞부분은 수업에서 정한 이름입니다. 뒤에는 남과 겹치지 않을 소문자 · 숫자를 붙입니다(이름은 웹 사이트 주소에 그대로 보이므로 개인 정보는 넣지 않음).
+- 화면 폴더 이름 `study-blog-web`, 환경 변수 이름 `VITE_API_URL` · `CORS_ORIGIN`은 수업에서 정한 이름입니다.
