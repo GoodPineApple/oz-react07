@@ -1,7 +1,7 @@
-// crud.js — 모델로 읽고 · 넣고 · 고치고 · 지우고 · 잇기
+// crud.ts — 모델로 읽고 · 넣고 · 고치고 · 지우고 · 잇기
 // DAY 44 queries.sql ①~⑦과 같은 일을 Sequelize 모델로 합니다
-import { sequelize } from './db.js';
-import { User, Post } from './models.js';
+import { sequelize } from './db.ts';
+import { User, Post } from './models.ts';
 
 // ① 읽기 — findAll
 const users = await User.findAll();
@@ -39,7 +39,7 @@ const withUser = await Post.findAll({
   include: { model: User, attributes: ['name'] },
   order: [['id', 'ASC']],   // ORDER BY — 줄의 차례
 });
-withUser.forEach((p) => console.log(p.id, p.User.name, p.title));
+withUser.forEach((p) => console.log(p.id, p.User?.name, p.title));
 
 // ⑦ 글이 없는 사람까지 — User에서 Post를 include
 const people = await User.findAll({
@@ -47,6 +47,6 @@ const people = await User.findAll({
   include: { model: Post, attributes: ['title'] },
   order: [['id', 'ASC']],
 });
-people.forEach((u) => console.log(u.name, u.Posts.length));
+people.forEach((u) => console.log(u.name, u.Posts?.length));
 
 await sequelize.close();

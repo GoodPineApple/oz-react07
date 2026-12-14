@@ -1,6 +1,6 @@
-// sync.js — 모델에 맞는 표 만들기 (있으면 그대로)
-import { sequelize } from './db.js';
-import './models.js';
+// sync.ts — 모델에 맞는 표 만들기 (있으면 그대로)
+import { sequelize } from './db.ts';
+import './models.ts';
 
 await sequelize.authenticate();   // 연결 확인
 console.log('연결됨');
