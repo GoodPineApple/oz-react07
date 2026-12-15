@@ -1,7 +1,7 @@
-// middlewares/limiter.js — 로그인 시도 제한 미들웨어 (DAY57)
+// middlewares/limiter.ts — 로그인 시도 제한 미들웨어 (DAY57)
 // 같은 IP에서 15분 동안 로그인에 5번 실패하면, 그 뒤 로그인 요청은 429
 import { rateLimit } from 'express-rate-limit';
-import { httpError } from '../errors.js';
+import { httpError } from '../errors.ts';
 
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15분(밀리초) 동안 센 횟수를 기억

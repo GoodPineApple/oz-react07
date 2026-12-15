@@ -1,15 +1,17 @@
-// app.js — 공부 노트 API : 미들웨어 · CORS · 라우터 · 오류 처리 · MySQL 연결 (DAY57)
+// app.ts — 공부 노트 API : 미들웨어 · CORS · 라우터 · 오류 처리 · MySQL 연결 (DAY57)
 import express from 'express';
+import type { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import morgan from 'morgan';
-import { sequelize } from './db.js';
-import { httpError, toHttpError } from './errors.js';
-import postsRouter from './routes/posts.js';
-import usersRouter from './routes/users.js';
-import authRouter from './routes/auth.js';
+import { sequelize } from './db.ts';
+import { httpError, toHttpError } from './errors.ts';
+import type { HttpError } from './errors.ts';
+import postsRouter from './routes/posts.ts';
+import usersRouter from './routes/users.ts';
+import authRouter from './routes/auth.ts';
 
 const app = express();
-const PORT = process.env.PORT || 8080;
+const PORT = Number(process.env.PORT || 8080);
 
 // 응답 헤더에서 X-Powered-By: Express를 빼기
 app.disable('x-powered-by');
@@ -41,7 +43,7 @@ app.use((req, res) => {
 });
 
 // ⑦ 오류 처리 — 실패 응답은 모두 여기서 { error: { message } }로 (DAY57)
-app.use((err, req, res, next) => {
+app.use((err: HttpError, req: Request, res: Response, next: NextFunction) => {
   if (res.headersSent) return next(err); // 응답을 이미 보내기 시작했으면 Express에 맡김
   const error = toHttpError(err); // 패키지가 만든 오류는 상태 코드 · 한국어 메시지로
   const status = error.status || 500;
