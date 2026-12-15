@@ -15,7 +15,7 @@ git clone -b day65 https://github.com/GoodPineApple/oz-react07.git day65
 | `배포점검표.md` | 오늘 채우는 배포 점검표 — 절 ①~⑪, 줄마다 볼 것 · 어디서 · 명령 · 기대 결과 · 실제 결과 · 확인 칸 (장표 43 · 44장) |
 | `README.md` | 이 문서 — 통합 점검 차례 · 오류가 보일 때 · 받은 체크리스트를 고칠 때 · 요금 · 정리 순서 |
 
-코드 폴더는 없습니다. DAY 64 브랜치의 `study-blog-api/`(12판) · `study-blog-web/` · `nginx/study-blog-api`를 그대로 쓰고, 서버에도 DAY 64의 판이 올라가 있어야 합니다.
+코드 폴더는 없습니다. DAY 64 브랜치의 `study-blog-api/`(12판) · `study-blog-web/`(둘 다 TypeScript) · `nginx/study-blog-api`를 그대로 쓰고, 서버에도 DAY 64의 판이 올라가 있어야 합니다.
 
 ## 준비 (장표 8장)
 
@@ -77,16 +77,16 @@ curl -i https://api.도메인/posts
 
 ```bash
 # study-blog-api 폴더 — 코드가 읽는 이름
-grep -o 'process\.env\.[A-Z_]*' app.js db.js redis.js routes/*.js middlewares/*.js
+grep -o "process\.env\.[A-Z_]*\|env('[A-Z_]*')" app.ts db.ts redis.ts routes/*.ts middlewares/*.ts
 # study-blog-api 폴더 — 서버 .env에 있는 이름 (값은 나오지 않음)
 cut -d= -f1 .env
 # DAY 64 브랜치 폴더 — 화면이 읽는 이름
 grep -rn 'import.meta.env' study-blog-web/src
 ```
 
-- 코드가 읽는 이름은 PORT · NODE_ENV · CORS_ORIGIN(app.js), DB_HOST · DB_PORT · DB_USER · DB_PASSWORD · DB_NAME · DB_SSL(db.js), REDIS_URL(redis.js), JWT_SECRET(routes/auth.js · middlewares/auth.js)입니다.
-- 서버 `.env`에 없어도 되는 이름은 PORT 하나입니다 — app.js 15번 줄 `const PORT = process.env.PORT || 8080;`.
-- 화면은 `src/api.js` 한 곳에서 `VITE_API_URL` 하나만 읽습니다. `.env.local`에는 그 줄만 있으면 되고 비밀값을 두지 않습니다(값이 빌드한 JS에 글자로 들어감 — DAY 63 21장).
+- 코드가 읽는 이름은 PORT · NODE_ENV · CORS_ORIGIN(app.ts), DB_HOST · DB_PORT · DB_USER · DB_PASSWORD · DB_NAME · DB_SSL(db.ts), REDIS_URL(redis.ts), JWT_SECRET(routes/auth.ts · middlewares/auth.ts)입니다. app.ts의 셋은 `process.env.이름`으로 바로 읽어 없어도 서버가 켜지고(PORT는 8080, 요청 로그는 dev 형식, CORS는 `http://localhost:3000`만 허락), 나머지 여덟은 env.ts의 `env('이름')`으로 읽어 `.env`에 없으면 「.env에서 REDIS_URL 값을 찾지 못함」처럼 이름을 알려 주는 오류로 서버가 요청을 받지 못합니다(DAY 53 13장 · DAY 62 40장).
+- 서버 `.env`에 없어도 되는 이름은 PORT 하나입니다 — app.ts 17번 줄 `const PORT = Number(process.env.PORT || 8080);`.
+- 화면은 `src/api.ts` 한 곳에서 `VITE_API_URL` 하나만 읽습니다. `.env.local`에는 그 줄만 있으면 되고 비밀값을 두지 않습니다(값이 빌드한 JS에 글자로 들어감 — DAY 63 21장).
 
 ## 오류가 보일 때 (장표 26~29장)
 
