@@ -13,15 +13,15 @@ git clone -b day62 https://github.com/GoodPineApple/oz-react07.git day62
 | 폴더 · 파일 | 쓰는 곳 |
 |---|---|
 | `study-blog-api/` | **10판** — 서버에 올리는 코드. DAY 60의 9판에서 아래 두 파일만 바뀜 |
-| `study-blog-api/app.js` | 23~24번 줄 ① 요청 로그 — `morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev')` (장표 28장) |
+| `study-blog-api/app.ts` | 25~26번 줄 ① 요청 로그 — `morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev')` (장표 28장) |
 | `study-blog-api/.env.example` | 끝에 두 줄 — `# 서버(EC2)의 .env에만 …`, `# NODE_ENV=production` (장표 27장) |
-| `study-blog-api/` 나머지 | DAY 60 9판 그대로(routes · middlewares · db.js · redis.js · errors.js · models.js · openapi.json · Postman 컬렉션 · package.json · package-lock.json · SQL · 본문 JSON · 그림) |
+| `study-blog-api/` 나머지 | DAY 60 9판 그대로(routes · middlewares · db.ts · redis.ts · errors.ts · models.ts · env.ts · tsconfig.json · openapi.json · Postman 컬렉션 · package.json · package-lock.json · SQL · 본문 JSON · 그림) |
 
 `node_modules` · `.env` · `uploads`는 들어 있지 않습니다. 받은 `study-blog-api`(10판)는 각자 GitHub 저장소에 올려 둡니다(장표 8장).
 
 ### 10판에서 두 파일을 바꾼 까닭
 
-- **app.js ①** — DAY 57 29장 노트의 「서버에 올리면 combined처럼 IP · 시각이 든 형식을 고릅니다」와 DAY 58 29장의 NODE_ENV(「운영 서버에서는 production」)를 한 줄로 했습니다. 내 컴퓨터의 .env에는 NODE_ENV가 없어 지금처럼 dev 형식이고, 서버의 .env에 `NODE_ENV=production`을 넣으면 요청 로그가 combined 형식(요청한 컴퓨터의 IP · 시각 · User-Agent)이 됩니다 — 커리큘럼의 「환경 변수·포트·로그 점검」에서 밖에서 온 요청인지 로그로 확인합니다. 바뀐 곳은 23~24번 두 줄뿐이라 다른 줄 번호(⑧ 62~64 · ⑨ 66~68 · app.listen 70~73번 줄)는 9판과 같습니다.
+- **app.ts ①** — DAY 57 31장 노트의 「서버에 올리면 combined처럼 IP · 시각이 든 형식을 고릅니다」와 DAY 58 30장의 NODE_ENV(「운영 서버에서는 production」)를 한 줄로 했습니다. 내 컴퓨터의 .env에는 NODE_ENV가 없어 지금처럼 dev 형식이고, 서버의 .env에 `NODE_ENV=production`을 넣으면 요청 로그가 combined 형식(요청한 컴퓨터의 IP · 시각 · User-Agent)이 됩니다 — 커리큘럼의 「환경 변수·포트·로그 점검」에서 밖에서 온 요청인지 로그로 확인합니다. 바뀐 곳은 23~24번 두 줄뿐이라 다른 줄 번호(⑧ 62~64 · ⑨ 66~68 · app.listen 70~73번 줄)는 9판과 같습니다.
 - **.env.example** — 서버의 .env에 넣을 `NODE_ENV=production`을 주석으로 적어 두었습니다. 서버에서 `cp .env.example .env` 뒤 값을 채우고 맨 아래 줄의 `# `를 지웁니다.
 - API의 주소 · 응답은 바뀌지 않아 openapi.json · Postman 컬렉션은 9판 그대로입니다.
 
@@ -92,7 +92,7 @@ cut -d= -f1 .env
 npm start
 # ⑤ 서버 — PM2로 실행하고, 재부팅 뒤에도 켜지게 (pm2 startup이 찍은 sudo 줄을 그대로 실행)
 npm install -g pm2
-pm2 start app.js --name study-blog-api --node-args="--env-file=.env"
+pm2 start app.ts --name study-blog-api --node-args="--env-file=.env"
 pm2 list
 pm2 logs study-blog-api
 pm2 startup
@@ -114,13 +114,14 @@ curl http://공인IP:8080/posts
 | ⑥ curl | `{"data":"공부 노트 API"}` · 글 목록 JSON. 서버의 `pm2 logs`에 combined 형식 요청 줄(맨 앞이 요청한 컴퓨터의 공인 IP) (38 · 47 · 48장) |
 
 - `pm2 start`는 꼭 **study-blog-api 폴더에서** 칩니다 — `--env-file=.env`는 지금 폴더의 .env를 읽습니다.
+- 앱 파일이 `app.ts`여도 명령은 같습니다 — PM2(7.1.2 · 7.1.4)는 .ts 파일을 bun으로 실행하려 하고, bun이 없으면 node로 실행합니다(Node.js 26은 .ts를 바로 실행 — DAY 52 9장). 서버에는 bun을 설치하지 않으므로 node로 실행됩니다 — 내 컴퓨터에서 같은 명령으로 켠 앱의 `pm2 show study-blog-api`도 interpreter가 `node`(장표 31장 노트).
 - `npm start`를 켜 둔 채 `pm2 start`를 치면 8080을 두 번 쓰게 되어 PM2 쪽 앱이 `EADDRINUSE`로 멈춥니다 — ④에서 Ctrl + C로 끈 뒤 ⑤.
 - `cat .env`는 비밀번호까지 화면에 나오므로 강의실 화면에서는 `cut -d= -f1 .env`로 이름만 봅니다.
 
 ## 코드를 고친 뒤 재배포
 
 ```bash
-# 내 컴퓨터에서 고친 코드를 GitHub에 올린 뒤 — 서버에서
+# 내 컴퓨터에서 고친 코드를 npm run typecheck로 확인하고 GitHub에 올린 뒤 — 서버에서
 cd ~/study-blog-api
 git pull
 npm install
@@ -151,7 +152,8 @@ cut -d= -f1 .env
 | `WARNING: UNPROTECTED PRIVATE KEY FILE!` | 키 파일 권한이 넓음 — `chmod 400 study-blog-key.pem`, Windows는 파일 속성에서 내 사용자만 |
 | `curl: (28) … Timeout was reached` | 요청이 인스턴스에 닿지 않음 — 보안 그룹 8080 규칙 · 공인 IP · 인스턴스가 실행 중인지 |
 | `curl: (7) … Couldn't connect to server` | 그 포트에서 기다리는 앱이 없음 — `pm2 list` · `pm2 logs` |
-| `pm2 list`는 online인데 응답이 없고 로그에 「Redis 오류 : ECONNREFUSED」가 이어짐 | .env에 REDIS_URL이 없음 — 없으면 이 서버의 6379로 연결을 되풀이하고, Redis에 연결해야 요청을 받음(app.js ⑨). REDIS_URL을 넣고 `pm2 restart study-blog-api` |
+| `pm2 list`는 online인데 응답이 없고 로그에 「Error: .env에서 REDIS_URL 값을 찾지 못함」 | .env에 REDIS_URL 줄이 없음 — redis.ts의 env()가 오류를 던져 app.listen까지 가지 못함(PM2의 status는 online). REDIS_URL을 넣고 `pm2 restart study-blog-api` |
+| `pm2 list`는 online인데 응답이 없고 로그에 「Redis 오류 : connect ECONNREFUSED …」가 이어짐 | REDIS_URL의 호스트 · 포트로 연결하지 못함 — Redis에 연결해야 요청을 받음(app.ts ⑨). Redis Cloud의 호스트 · 포트를 다시 적고 `pm2 restart study-blog-api` |
 | status errored · ↺ 15 · 로그에 `node: .env: not found` | study-blog-api 폴더에 .env가 없음 · 다른 폴더에서 pm2 start — .env를 만들고 그 폴더에서 다시 |
 | ↺가 계속 오름 · 로그에 `SequelizeHostNotFoundError … ENOTFOUND` | .env의 DB_HOST가 틀림 — 고친 뒤 `pm2 restart study-blog-api` |
 | `EADDRINUSE … :::8080` | 8080을 다른 프로세스(npm start로 켠 서버)가 쓰는 중 — 그 서버를 Ctrl + C |

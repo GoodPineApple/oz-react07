@@ -1,7 +1,7 @@
-// routes/users.js — 사용자 라우터 : /users로 시작하는 주소 (DAY57 — 실패는 httpError를 던짐)
+// routes/users.ts — 사용자 라우터 : /users로 시작하는 주소 (DAY57 — 실패는 httpError를 던짐)
 import express from 'express';
-import { User, Post } from '../models.js';
-import { httpError } from '../errors.js';
+import { User, Post } from '../models.ts';
+import { httpError } from '../errors.ts';
 
 const router = express.Router();
 
