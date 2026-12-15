@@ -1,8 +1,10 @@
-// middlewares/upload.js — 파일 받기 미들웨어 (DAY56 · DAY57)
+// middlewares/upload.ts — 파일 받기 미들웨어 (DAY56 · DAY57)
 // multipart/form-data의 그림 파일을 uploads 폴더에 저장 — upload.single('필드 이름')
 import path from 'node:path';
 import multer from 'multer';
-import { httpError } from '../errors.js';
+import type { FileFilterCallback } from 'multer';
+import type { Request } from 'express';
+import { httpError } from '../errors.ts';
 
 // ① 저장할 곳과 이름 — 이름은 서버가 정함 (UUID + 확장자, 원래 이름은 쓰지 않음)
 const storage = multer.diskStorage({
@@ -16,7 +18,7 @@ const storage = multer.diskStorage({
 // ② 받을 확장자 — png · jpg · jpeg만, 그 밖은 400
 const IMAGE_EXTS = ['.png', '.jpg', '.jpeg'];
 
-function fileFilter(req, file, cb) {
+function fileFilter(req: Request, file: Express.Multer.File, cb: FileFilterCallback) {
   const ext = path.extname(file.originalname).toLowerCase();
   if (!IMAGE_EXTS.includes(ext)) {
     // 오류는 cb로 넘김 — multer가 next(err)로 ⑦에 보냄

@@ -14,8 +14,8 @@ git clone -b day64 https://github.com/GoodPineApple/oz-react07.git day64
 |---|---|
 | `nginx/study-blog-api` | **새 파일** — 서버의 `/etc/nginx/sites-available/study-blog-api`에 넣는 Nginx 설정 (장표 29 · 44장) |
 | `study-blog-api/` | **12판** — DAY 63의 11판에서 아래 한 파일만 바뀜 |
-| `study-blog-api/app.js` | 23~24번 줄 — `app.set('trust proxy', 'loopback')`와 주석 (장표 33장) |
-| `study-blog-api/` 나머지 | DAY 63 11판 그대로(routes · middlewares · db.js · redis.js · errors.js · models.js · openapi.json · Postman 컬렉션 · package.json · package-lock.json · .env.example · SQL · 본문 JSON · 그림) |
+| `study-blog-api/app.ts` | 25~26번 줄 — `app.set('trust proxy', 'loopback')`와 주석 (장표 33장) |
+| `study-blog-api/` 나머지 | DAY 63 11판 그대로(routes · middlewares · db.ts · redis.ts · errors.ts · models.ts · env.ts · tsconfig.json · openapi.json · Postman 컬렉션 · package.json · package-lock.json · .env.example · SQL · 본문 JSON · 그림) |
 | `study-blog-web/` | DAY 63 판에서 `.env.example` 주석 한 줄(4번 줄)과 README 한 줄만 바뀜 — 코드는 그대로 |
 
 `node_modules` · `dist` · `.env` · `.env.local` · `uploads`는 들어 있지 않습니다.
@@ -29,9 +29,9 @@ git clone -b day64 https://github.com/GoodPineApple/oz-react07.git day64
 
 ### 12판에서 바꾼 까닭
 
-- **app.js 23~24번 줄** — Nginx를 앞에 두면 Node가 받는 요청은 모두 같은 서버의 Nginx(127.0.0.1)에서 옵니다. 그러면 로그인 시도 제한(DAY 57 — `middlewares/limiter.js`)이 모든 사용자를 한 IP로 세고, 요청 로그(combined)의 맨 앞도 127.0.0.1이 됩니다. `app.set('trust proxy', 'loopback')`은 127.0.0.1(loopback)에서 온 요청이면 Nginx가 붙인 `X-Forwarded-For`에서 사용자의 IP를 읽어 `req.ip`로 씁니다(Express 문서 Express behind proxies). 장표 32 · 33장의 기록은 같은 limiter.js를 쓰는 DAY 58 판에 이 두 줄을 넣고 내 컴퓨터에서 받은 것입니다.
+- **app.ts 25~26번 줄** — Nginx를 앞에 두면 Node가 받는 요청은 모두 같은 서버의 Nginx(127.0.0.1)에서 옵니다. 그러면 로그인 시도 제한(DAY 57 — `middlewares/limiter.ts`)이 모든 사용자를 한 IP로 세고, 요청 로그(combined)의 맨 앞도 127.0.0.1이 됩니다. `app.set('trust proxy', 'loopback')`은 127.0.0.1(loopback)에서 온 요청이면 Nginx가 붙인 `X-Forwarded-For`에서 사용자의 IP를 읽어 `req.ip`로 씁니다(Express 문서 Express behind proxies). 장표 32 · 33장의 기록은 같은 limiter.ts를 쓰는 DAY 58 판(TypeScript)에 이 두 줄을 넣고 내 컴퓨터에서 받은 것입니다.
 - `true`가 아니라 `'loopback'`인 까닭 — `true`면 `X-Forwarded-For`의 맨 왼쪽 값을 그대로 믿어 사용자가 보낸 값으로 IP를 바꿀 수 있고(Express 문서의 경고), express-rate-limit도 `ERR_ERL_PERMISSIVE_TRUST_PROXY` 오류를 남깁니다. `'loopback'`은 같은 서버의 Nginx만 믿습니다.
-- 두 줄(주석 · 설정)과 빈 줄 하나를 더해 그 아래 줄 번호가 3씩 밀렸습니다 — ① 요청 로그 26~27, ② CORS 29~30, ⑧ 65~67, ⑨ 69~71, app.listen 73~76번 줄.
+- 두 줄(주석 · 설정)과 빈 줄 하나를 더해 그 아래 줄 번호가 3씩 밀렸습니다 — ① 요청 로그 28~29, ② CORS 31~32, ⑧ 67~69, ⑨ 71~73, app.listen 75~78번 줄.
 - API의 주소 · 응답은 바뀌지 않아 openapi.json · Postman 컬렉션 · .env.example은 11판 그대로입니다.
 
 ### study-blog-web에서 바꾼 곳
@@ -44,7 +44,7 @@ git clone -b day64 https://github.com/GoodPineApple/oz-react07.git day64
 1. **AWS 콘솔** — DAY 61의 IAM 사용자 developer01로 로그인하고, 오른쪽 위 리전이 아시아 태평양(서울)인지 봅니다.
 2. **EC2** — DAY 62의 인스턴스가 실행 중이고 `pm2 list`의 study-blog-api가 online인지 봅니다.
 3. **S3** — DAY 63의 버킷과 웹 사이트 엔드포인트(`http://버킷이름.s3-website.ap-northeast-2.amazonaws.com`)를 그대로 씁니다.
-4. **GitHub** — study-blog-api 12판의 `app.js`를 내 저장소에 올립니다(VS Code 소스 제어 — 커밋 · 변경 내용 동기화).
+4. **GitHub** — study-blog-api 12판의 `app.ts`를 `npm run typecheck`로 확인한 뒤(DAY 53 12장) 내 저장소에 올립니다(VS Code 소스 제어 — 커밋 · 변경 내용 동기화).
 5. **도메인** — 수업은 강사의 도메인으로 보여 줍니다. 도메인이 없으면 아래 「도메인이 없을 때」의 차례로 따라 합니다.
 
 ## 콘솔 차례 (장표 15 · 24장)
@@ -128,7 +128,7 @@ curl -i -H "Origin: http://버킷이름.s3-website.ap-northeast-2.amazonaws.com"
 ## 화면 다시 배포 (장표 40장)
 
 1. study-blog-web의 `.env.local` 마지막 줄을 `VITE_API_URL=https://api.도메인`으로 고칩니다(끝에 `/` 없이).
-2. `npm run build` — JS 파일 이름(`index-….js`)이 바뀝니다.
+2. `npm run build` — `tsc -b`가 타입을 검사한 뒤 빌드하고, JS 파일 이름(`index-….js`)이 바뀝니다.
 3. S3 객체 탭에서 옛 `assets`의 파일을 골라 「삭제」하고 dist 안의 파일을 다시 업로드합니다(DAY 63 42장).
 4. 웹 사이트 엔드포인트를 새로고침해 글 목록이 나오는지, 개발자 도구 Network에 `https://api.도메인/posts`가 보이는지 봅니다.
 
@@ -141,6 +141,7 @@ curl -i -H "Origin: http://버킷이름.s3-website.ap-northeast-2.amazonaws.com"
 | `sudo nginx -t`가 오류 | 줄 끝의 `;` 빠짐 · `{ }` 짝 — 고친 뒤 다시 `nginx -t` (오류가 있으면 `reload`해도 옛 설정 그대로) |
 | `https://api.도메인/`이 502 Bad Gateway | Nginx 뒤의 Node가 꺼짐 — `pm2 list` · `pm2 logs study-blog-api`, `sudo tail /var/log/nginx/error.log` |
 | 화면에 「글 목록을 받지 못했습니다 (Failed to fetch)」 | Console에 `blocked by CORS policy` — `CORS_ORIGIN`이 S3 주소와 다름. Network의 요청이 한참 기다리다 실패(시간 초과 — DAY 62 39장) — `VITE_API_URL`이 옛 `http://…:8080`인 채 8080을 닫음, ⑧ · ⑨를 다시 |
+| `npm run build`가 `error TS…`를 찍고 멈춤 | 타입 오류 — `tsc -b`가 먼저 검사해 오류가 있으면 dist를 만들지 않음(DAY 41 12 · 20장). 찍힌 파일 · 줄을 고친 뒤 다시 빌드 |
 | 로그인이 모든 사용자에게 429 · 로그의 IP가 모두 127.0.0.1 | 12판을 받지 않음(trust proxy 없음) — ⑥ |
 | ssh가 시간 초과 | 탄력적 IP를 연결해 공인 IP가 바뀜 — ssh 주소를 탄력적 IP로 |
 | 1MB에 가까운 그림을 올리면 Nginx의 413 | `client_max_body_size`가 빠짐 — 받은 설정 그대로 2m |
