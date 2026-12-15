@@ -1,5 +1,5 @@
-// del.js — DEL로 지우고 EXISTS로 있는지 보기 (DAY59)
-import { redis } from './redis.js';
+// del.ts — DEL로 지우고 EXISTS로 있는지 보기 (DAY59)
+import { redis } from './redis.ts';
 
 await redis.connect();
 await redis.set('study-blog:a', '첫째');

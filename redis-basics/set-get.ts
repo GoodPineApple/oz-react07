@@ -1,5 +1,5 @@
-// set-get.js — SET으로 저장하고 GET으로 읽기 (DAY59)
-import { redis } from './redis.js';
+// set-get.ts — SET으로 저장하고 GET으로 읽기 (DAY59)
+import { redis } from './redis.ts';
 
 await redis.connect(); // Redis에 연결 — 연결한 뒤에 명령을 보냄
 

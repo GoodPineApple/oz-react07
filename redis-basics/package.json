@@ -4,13 +4,18 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "set-get": "node --env-file=.env set-get.js",
-    "del": "node --env-file=.env del.js",
-    "expire": "node --env-file=.env expire.js",
-    "json": "node --env-file=.env json.js",
-    "peek": "node --env-file=.env peek.js"
+    "set-get": "node --env-file=.env set-get.ts",
+    "del": "node --env-file=.env del.ts",
+    "expire": "node --env-file=.env expire.ts",
+    "json": "node --env-file=.env json.ts",
+    "peek": "node --env-file=.env peek.ts",
+    "typecheck": "tsc"
   },
   "dependencies": {
     "redis": "^6.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
   }
 }
