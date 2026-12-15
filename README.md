@@ -113,7 +113,7 @@ study-blog-api 폴더에서 켠 뒤, 새 터미널에서 차례로 칩니다. �
 | `openapi.json` | 164~177 · 517~526 | POST /posts의 `security` · `requestBody`(`"required": true`) · `NewPost`의 `required` 넷 (14장) |
 | `openapi.json` | 276~294 | DELETE /posts/{slug} — 204 · 401 · 403 · 404 (17장 — 같은 부분을 YAML로) |
 | `openapi.json` | 484~630 | `components` — `securitySchemes/bearerAuth`(http · bearer · JWT) 486~491, `schemas`(Post 494~511 · Error 577~588 등 열), 공통 `responses`(Unauthorized · PostNotFound · UserNotFound · BodyTooLarge) 589~629 (15 · 46장) |
-| `models.ts` | 22~34 · 45~53 | `interface PostModel`(user_id: number \| null · cover_url: string \| null) · `sequelize.define` — 명세의 `schemas/Post`와 칸마다 비교, user_id의 null은 명세(integer)와 다름 (16장) |
+| `models.ts` | 22~34 · 45~53 | `interface PostModel`(user_id: number \| null · cover_url: string \| null) · `sequelize.define` — 명세의 `schemas/Post`와 칸마다 비교, NULL을 허락하는 user_id · cover_url은 명세에도 null (16장) |
 | `app.ts` | 4 · 7 | `import { readFile } from 'node:fs/promises'` · `import swaggerUi from 'swagger-ui-express'` (21장) |
 | `app.ts` | 18~19 | `const openapi = JSON.parse(await readFile('openapi.json', 'utf8'));` — 서버를 켤 때 한 번, npm start를 친 폴더 기준, 값의 타입은 any (16 · 21장) |
 | `app.ts` | 40 · 45 | ⑤의 /docs 주석과 `app.use('/docs', swaggerUi.serve, swaggerUi.setup(openapi));` — ⑥(없는 주소)보다 앞 (21장) |
