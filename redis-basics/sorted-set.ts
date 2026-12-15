@@ -1,5 +1,5 @@
-// sorted-set.js — Sorted Set : 조회수를 점수로 인기 글 순위 (DAY60)
-import { redis } from './redis.js';
+// sorted-set.ts — Sorted Set : 조회수를 점수로 인기 글 순위 (DAY60)
+import { redis } from './redis.ts';
 
 await redis.connect();
 const key = 'study-blog:popular';

@@ -4,18 +4,23 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "set-get": "node --env-file=.env set-get.js",
-    "del": "node --env-file=.env del.js",
-    "expire": "node --env-file=.env expire.js",
-    "json": "node --env-file=.env json.js",
-    "peek": "node --env-file=.env peek.js",
-    "list": "node --env-file=.env list.js",
-    "set": "node --env-file=.env set.js",
-    "sorted-set": "node --env-file=.env sorted-set.js",
-    "hash": "node --env-file=.env hash.js",
-    "keys": "node --env-file=.env keys.js"
+    "set-get": "node --env-file=.env set-get.ts",
+    "del": "node --env-file=.env del.ts",
+    "expire": "node --env-file=.env expire.ts",
+    "json": "node --env-file=.env json.ts",
+    "peek": "node --env-file=.env peek.ts",
+    "list": "node --env-file=.env list.ts",
+    "set": "node --env-file=.env set.ts",
+    "sorted-set": "node --env-file=.env sorted-set.ts",
+    "hash": "node --env-file=.env hash.ts",
+    "keys": "node --env-file=.env keys.ts",
+    "typecheck": "tsc"
   },
   "dependencies": {
     "redis": "^6.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
   }
 }

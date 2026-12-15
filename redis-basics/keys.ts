@@ -1,5 +1,5 @@
-// keys.js — API가 Redis에 둔 키를 찾아 자료구조와 남은 시간(TTL) 보기 (DAY60)
-import { redis } from './redis.js';
+// keys.ts — API가 Redis에 둔 키를 찾아 자료구조와 남은 시간(TTL) 보기 (DAY60)
+import { redis } from './redis.ts';
 
 await redis.connect();
 

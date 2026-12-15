@@ -1,5 +1,5 @@
-// list.js — List : 최근 본 글을 넣은 차례대로 (DAY60)
-import { redis } from './redis.js';
+// list.ts — List : 최근 본 글을 넣은 차례대로 (DAY60)
+import { redis } from './redis.ts';
 
 await redis.connect();
 const key = 'study-blog:recent';
@@ -17,7 +17,8 @@ console.log(`TYPE ${key} →`, await redis.type(key));
 try {
   await redis.get(key);
 } catch (err) {
-  console.log(`GET ${key} →`, err.message);
+  // catch의 err는 unknown — Error인지 확인한 뒤 message를 읽음
+  if (err instanceof Error) console.log(`GET ${key} →`, err.message);
 }
 // 끝 — 이 파일이 만든 키를 지우고 연결 닫기
 await redis.del(key);

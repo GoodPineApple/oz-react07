@@ -1,5 +1,5 @@
-// set.js — Set : 글에 붙은 태그를 겹치지 않게 (DAY60)
-import { redis } from './redis.js';
+// set.ts — Set : 글에 붙은 태그를 겹치지 않게 (DAY60)
+import { redis } from './redis.ts';
 
 await redis.connect();
 const a = 'study-blog:tags:use-state';

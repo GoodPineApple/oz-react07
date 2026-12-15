@@ -1,5 +1,5 @@
-// hash.js — Hash : 글 하나의 정보를 필드별로 (DAY60)
-import { redis } from './redis.js';
+// hash.ts — Hash : 글 하나의 정보를 필드별로 (DAY60)
+import { redis } from './redis.ts';
 
 await redis.connect();
 const key = 'study-blog:post-info:use-state';

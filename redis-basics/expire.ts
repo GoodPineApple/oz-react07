@@ -1,8 +1,8 @@
-// expire.js — EXPIRE로 만료 시간을 붙이고 TTL로 남은 시간 보기 (DAY59)
-import { redis } from './redis.js';
+// expire.ts — EXPIRE로 만료 시간을 붙이고 TTL로 남은 시간 보기 (DAY59)
+import { redis } from './redis.ts';
 
 // ms 밀리초 기다리기 (DAY 17 35장의 wait)
-function wait(ms) {
+function wait(ms: number): Promise<void> {
   return new Promise((resolve) => {
     setTimeout(resolve, ms);
   });
