@@ -1,18 +1,20 @@
-// app.js — 공부 노트 API : 미들웨어 · CORS · 라우터 · 오류 처리 · API 문서 · MySQL · Redis 연결 (DAY59)
+// app.ts — 공부 노트 API : 미들웨어 · CORS · 라우터 · 오류 처리 · API 문서 · MySQL · Redis 연결 (DAY59)
 import express from 'express';
+import type { Request, Response, NextFunction } from 'express';
 import { readFile } from 'node:fs/promises';
 import cors from 'cors';
 import morgan from 'morgan';
 import swaggerUi from 'swagger-ui-express';
-import { sequelize } from './db.js';
-import { redis } from './redis.js';
-import { httpError, toHttpError } from './errors.js';
-import postsRouter from './routes/posts.js';
-import usersRouter from './routes/users.js';
-import authRouter from './routes/auth.js';
+import { sequelize } from './db.ts';
+import { redis } from './redis.ts';
+import { httpError, toHttpError } from './errors.ts';
+import type { HttpError } from './errors.ts';
+import postsRouter from './routes/posts.ts';
+import usersRouter from './routes/users.ts';
+import authRouter from './routes/auth.ts';
 
 const app = express();
-const PORT = process.env.PORT || 8080;
+const PORT = Number(process.env.PORT || 8080);
 
 // API 명세 — 서버를 켤 때 openapi.json을 한 번 읽어 객체로 (DAY58)
 const openapi = JSON.parse(await readFile('openapi.json', 'utf8'));
@@ -49,7 +51,7 @@ app.use((req, res) => {
 });
 
 // ⑦ 오류 처리 — 실패 응답은 모두 여기서 { error: { message } }로 (DAY57)
-app.use((err, req, res, next) => {
+app.use((err: HttpError, req: Request, res: Response, next: NextFunction) => {
   if (res.headersSent) return next(err); // 응답을 이미 보내기 시작했으면 Express에 맡김
   const error = toHttpError(err); // 패키지가 만든 오류는 상태 코드 · 한국어 메시지로
   const status = error.status || 500;

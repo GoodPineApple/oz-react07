@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
-import { API_URL } from "../api.js";
+import { API_URL } from "../api.ts";
+import type { Post } from "../types.ts";
 
 // 주소 /posts/:slug — 글 하나 : API 서버의 GET /posts/:slug
 function PostPage() {
   const { slug } = useParams(); // /posts/use-state이면 "use-state"
-  const [post, setPost] = useState(null);
+  const [post, setPost] = useState<Post | null>(null);
   const [message, setMessage] = useState("");
 
   useEffect(() => {
@@ -17,7 +18,8 @@ function PostPage() {
         setPost(body.data);
         setMessage("");
       } catch (error) {
-        setMessage(error.message);
+        // catch의 error는 unknown — Error인지 확인한 뒤 message를 씀
+        if (error instanceof Error) setMessage(error.message);
       }
     }
     loadPost();
@@ -35,7 +37,7 @@ function PostPage() {
   return (
     <article>
       <p className="meta">
-        {post.date} · {post.User.name}
+        {post.date} · {post.User?.name}
       </p>
       <h1>{post.title}</h1>
       <p>{post.summary}</p>

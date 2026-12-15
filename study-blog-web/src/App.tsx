@@ -1,8 +1,8 @@
 import { Routes, Route } from "react-router";
-import Layout from "./components/Layout.jsx";
-import PostsPage from "./pages/PostsPage.jsx";
-import PostPage from "./pages/PostPage.jsx";
-import NotFoundPage from "./pages/NotFoundPage.jsx";
+import Layout from "./components/Layout.tsx";
+import PostsPage from "./pages/PostsPage.tsx";
+import PostPage from "./pages/PostPage.tsx";
+import NotFoundPage from "./pages/NotFoundPage.tsx";
 
 function App() {
   return (

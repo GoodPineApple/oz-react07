@@ -12,28 +12,30 @@ git clone -b day63 https://github.com/GoodPineApple/oz-react07.git day63
 
 | 폴더 · 파일 | 쓰는 곳 |
 |---|---|
-| `study-blog-web/` | **새 화면** — Vite + React + React Router. S3에 올릴 dist를 만드는 폴더 (장표 17~23장) |
+| `study-blog-web/` | **새 화면** — Vite + React + React Router, TypeScript. S3에 올릴 dist를 만드는 폴더 — `npm run build`가 먼저 `tsc -b`로 타입을 검사함 (장표 17~23장) |
 | `study-blog-web/.env.example` | `VITE_API_URL=http://localhost:8080` — 복사해서 `.env.local`을 만들고 EC2의 주소로 고침 (18장) |
-| `study-blog-web/src/api.js` | `import.meta.env.VITE_API_URL`을 `API_URL`로 내보냄 (18 · 45장) |
-| `study-blog-web/src/pages/PostsPage.jsx` | 주소 `/` — `GET /posts`로 글 목록 (19장) |
-| `study-blog-web/src/pages/PostPage.jsx` | 주소 `/posts/:slug` — `GET /posts/:slug`로 글 하나 |
-| `study-blog-web/src/App.jsx` · `main.jsx` · `components/Layout.jsx` · `pages/NotFoundPage.jsx` · `index.css` | DAY 31 posts-react와 같은 짜임 (45장) |
+| `study-blog-web/src/api.ts` | `import.meta.env.VITE_API_URL`을 `API_URL`(`: string`)로 내보냄 (18 · 45장) |
+| `study-blog-web/src/types.ts` | `interface Post` — API가 보내는 글에서 화면이 쓰는 칸(slug · title · date · summary · User) (17장) |
+| `study-blog-web/src/pages/PostsPage.tsx` | 주소 `/` — `GET /posts`로 글 목록 (19장) |
+| `study-blog-web/src/pages/PostPage.tsx` | 주소 `/posts/:slug` — `GET /posts/:slug`로 글 하나 |
+| `study-blog-web/src/App.tsx` · `main.tsx` · `components/Layout.tsx` · `pages/NotFoundPage.tsx` · `index.css` | DAY 31 posts-react와 같은 짜임 (45장) |
+| `study-blog-web/tsconfig.json` · `tsconfig.app.json` · `tsconfig.node.json` · `vite.config.ts` | DAY 41 todo-react와 같은 TypeScript 설정 |
 | `study-blog-api/` | **11판** — DAY 62의 10판에서 아래 두 파일만 바뀜 |
-| `study-blog-api/app.js` | 26~27번 줄 ② CORS — `origin: process.env.CORS_ORIGIN \|\| 'http://localhost:3000'` (39장) |
+| `study-blog-api/app.ts` | 28~29번 줄 ② CORS — `origin: process.env.CORS_ORIGIN \|\| 'http://localhost:3000'` (39장) |
 | `study-blog-api/.env.example` | 끝에 세 줄 — CORS_ORIGIN 설명 두 줄과 `# CORS_ORIGIN=http://{버킷 이름}.s3-website.ap-northeast-2.amazonaws.com` (39 · 40장) |
-| `study-blog-api/` 나머지 | DAY 62 10판 그대로(routes · middlewares · db.js · redis.js · errors.js · models.js · openapi.json · Postman 컬렉션 · package.json · package-lock.json · SQL · 본문 JSON · 그림) |
+| `study-blog-api/` 나머지 | DAY 62 10판 그대로(routes · middlewares · db.ts · redis.ts · errors.ts · models.ts · env.ts · tsconfig.json · openapi.json · Postman 컬렉션 · package.json · package-lock.json · SQL · 본문 JSON · 그림) |
 
 `node_modules` · `dist` · `.env` · `.env.local` · `uploads`는 들어 있지 않습니다.
 
 ### study-blog-web을 새로 둔 까닭
 
-- 커리큘럼 「React 빌드 파일 배포」 · 「프론트엔드와 백엔드가 분리된 배포 방식」 — S3에 올린 화면이 EC2의 API를 불러야 합니다. 앞 날의 React 앱(DAY 27~42) 가운데 study-blog-api를 부르는 앱이 없어(DAY 31 · 38 · 39는 JSONPlaceholder, DAY 33~37은 Firebase · Supabase), DAY 31 posts-react의 짜임으로 study-blog-api의 글을 보여 주는 작은 앱을 만들었습니다. 쓰는 문법은 앞 날에 배운 것뿐입니다 — useState · useEffect · fetch(DAY 29~31), BrowserRouter · Routes · Route · Link · useParams(DAY 31), `import.meta.env.VITE_…`(DAY 33).
+- 커리큘럼 「React 빌드 파일 배포」 · 「프론트엔드와 백엔드가 분리된 배포 방식」 — S3에 올린 화면이 EC2의 API를 불러야 합니다. 앞 날의 React 앱(DAY 27~42) 가운데 study-blog-api를 부르는 앱이 없어(DAY 31 · 38 · 39는 JSONPlaceholder, DAY 33~37은 Firebase · Supabase), DAY 31 posts-react의 짜임으로 study-blog-api의 글을 보여 주는 작은 앱을 만들었습니다. 쓰는 문법은 앞 날에 배운 것뿐입니다 — useState · useEffect · fetch(DAY 29~31), BrowserRouter · Routes · Route · Link · useParams(DAY 31), `import.meta.env.VITE_…`(DAY 33). TypeScript 쪽도 앞 날의 것뿐입니다 — interface · `useState<…>`(DAY 41), 글쓴이를 읽는 `?.`(DAY 52), catch의 `instanceof Error`(DAY 53 study-blog-react).
 - DAY 42 study-blog(Next.js)는 글이 `lib/posts.ts`에 있어 API를 부르지 않고, Next.js를 정적 호스팅에 올리려면 `next.config`의 `output: 'export'`로 바꿔야 합니다(Next.js 문서 Static Exports). 오늘은 DAY 27 42장 · DAY 34 48장 · DAY 61 39장에서 본 Vite의 dist를 그대로 올립니다.
-- 패키지 범위(package.json)는 DAY 31 posts-react와 같고, 2026년 11월 26일 `npm install`로 react 19.3.1 · react-router 8.5.3 · vite 8.3.8을 받았습니다(package-lock.json).
+- 패키지 범위(package.json)는 DAY 31 posts-react와 같고, TypeScript 쪽(typescript · @types/node · `build`의 `tsc -b` · tsconfig 셋)은 DAY 41 todo-react와 같습니다. 2026년 12월 15일 `npm install`로 react 19.3.1 · react-router 8.5.3 · vite 8.3.8 · typescript 7.0.2를 받았습니다(package-lock.json).
 
 ### 11판에서 두 파일을 바꾼 까닭
 
-- **app.js ②** — 10판은 `cors({ origin: 'http://localhost:3000' })`라 S3 웹 사이트 엔드포인트에서 연 화면은 응답을 읽지 못합니다(장표 37장 — 같은 줄의 서버로 받은 Console 오류). 버킷 이름이 사람마다 다르고 DAY 64에서 도메인 · HTTPS를 붙이면 화면 주소가 또 바뀌므로, 주소를 코드에 적지 않고 서버의 `.env`에 `CORS_ORIGIN`으로 둡니다. 없으면 10판처럼 `http://localhost:3000` — `app.js` 15번 줄의 `process.env.PORT || 8080`과 같은 꼴입니다. 주석까지 두 줄이라 다른 줄 번호는 10판과 같습니다.
+- **app.ts ②** — 10판은 `cors({ origin: 'http://localhost:3000' })`라 S3 웹 사이트 엔드포인트에서 연 화면은 응답을 읽지 못합니다(장표 37장 — 같은 줄의 서버로 받은 Console 오류). 버킷 이름이 사람마다 다르고 DAY 64에서 도메인 · HTTPS를 붙이면 화면 주소가 또 바뀌므로, 주소를 코드에 적지 않고 서버의 `.env`에 `CORS_ORIGIN`으로 둡니다. 없으면 10판처럼 `http://localhost:3000` — `app.ts` 17번 줄의 `process.env.PORT || 8080`과 같은 꼴입니다. 주석까지 두 줄이라 다른 줄 번호는 10판과 같습니다.
 - **.env.example** — 서버의 `.env`에 더할 `CORS_ORIGIN` 줄을 주석으로 적어 두었습니다. 서버에서 맨 앞 `# `를 지우고 `{버킷 이름}`을 내 버킷 이름으로 적습니다.
 - API의 주소 · 응답은 바뀌지 않아 openapi.json · Postman 컬렉션은 10판 그대로입니다.
 - 내 컴퓨터의 `.env`에는 `CORS_ORIGIN`이 없어 10판과 같이 동작합니다. 내 컴퓨터에서 `npm run dev`(http://localhost:5173)로 study-blog-web을 열어 API를 부를 때는 내 `.env`에 `CORS_ORIGIN=http://localhost:5173`을 적습니다.
@@ -42,7 +44,7 @@ git clone -b day63 https://github.com/GoodPineApple/oz-react07.git day63
 
 1. **AWS 콘솔** — DAY 61의 IAM 사용자 developer01로 로그인하고, 오른쪽 위 리전이 아시아 태평양(서울)인지 봅니다(버킷의 리전은 만든 뒤 바꿀 수 없음).
 2. **EC2** — DAY 62의 인스턴스가 실행 중인지, 콘솔의 퍼블릭 IPv4 주소(아래 `공인IP`)를 확인합니다. 인스턴스를 중지했다가 시작했다면 주소가 바뀌었습니다.
-3. **GitHub** — study-blog-api 11판의 `app.js` · `.env.example`을 DAY 62에 만든 내 study-blog-api 저장소에 올립니다(VS Code 소스 제어 — 커밋 · 변경 내용 동기화).
+3. **GitHub** — study-blog-api 11판의 `app.ts` · `.env.example`을 `npm run typecheck`로 확인한 뒤 DAY 62에 만든 내 study-blog-api 저장소에 올립니다(VS Code 소스 제어 — 커밋 · 변경 내용 동기화).
 4. **터미널** — `study-blog-web` 폴더에서 `npm install`. Node.js는 DAY 27의 26 LTS.
 
 ## S3 버킷 만들기와 공개 설정 (장표 26~31장)
@@ -120,7 +122,7 @@ curl -i -H "Origin: http://버킷이름.s3-website.ap-northeast-2.amazonaws.com"
 
 ## 화면을 고친 뒤 다시 배포 (장표 42장)
 
-1. `study-blog-web`에서 `npm run build` — JS 파일 이름(`index-….js`)이 바뀝니다.
+1. `study-blog-web`에서 `npm run build` — `tsc -b`가 타입을 검사한 뒤 빌드하고, JS 파일 이름(`index-….js`)이 바뀝니다.
 2. S3 객체 탭에서 옛 `assets`의 파일을 골라 「삭제」(또는 버킷 목록에서 버킷을 고르고 「비우기」 → 버킷 이름 입력).
 3. dist 안의 파일을 다시 업로드 — `index.html`은 같은 키라 새 파일로 바뀝니다(버전 관리는 기본으로 꺼져 있음).
 4. 웹 사이트 엔드포인트를 새로고침해 바뀐 화면을 봅니다.
@@ -138,13 +140,14 @@ EC2 인스턴스를 중지했다가 시작하면 공인 IP가 바뀌므로 `.env
 | 버킷 정책이 저장되지 않음 | 퍼블릭 액세스 차단이 켜져 있음 — ④ 먼저 |
 | 화면에 「글 목록을 받지 못했습니다 (Failed to fetch)」 | Console에 `blocked by CORS policy` — 서버 `.env`의 `CORS_ORIGIN`이 없거나 끝에 `/`가 있음, `pm2 restart`를 하지 않음. `net::ERR_CONNECTION_REFUSED` — API가 꺼져 있음 · 주소가 틀림 |
 | S3 화면에 글이 나오지 않고 Network에 `localhost:8080` 요청이 보임 | `VITE_API_URL=http://localhost:8080`인 채 빌드함 — 보는 사람의 컴퓨터에 요청함. `http://공인IP:8080`으로 고쳐 다시 빌드 · 업로드 |
+| `npm run build`가 `error TS…`를 찍고 멈춤 | 타입 오류 — `tsc -b`가 먼저 검사해 오류가 있으면 dist를 만들지 않음(DAY 41 12 · 20장). 찍힌 파일 · 줄을 고친 뒤 다시 빌드 |
 | `/posts/use-state`에서 새로고침하면 404 화면 | 오류 문서를 비워 둠 — ⑤-2에서 오류 문서 `index.html` |
 | 버킷 이름을 만들 수 없음 | 이미 누가 쓰는 이름 · 대문자 · 밑줄 — 소문자 · 숫자 · 하이픈으로 다른 이름 |
 
 ## 요금과 버킷 정리 (2026년 11월 26일 기준, 장표 14장)
 
 - 서울 리전 S3 Standard — 저장 GB당 한 달 USD 0.025, PUT · COPY · POST · LIST 1,000건에 USD 0.0045, GET 1,000건에 USD 0.00035, 인터넷으로 내보낸 데이터는 모든 서비스를 합쳐 한 달 100 GB까지 무료(aws.amazon.com/s3/pricing). 콘솔에서 목록을 보는 요청도 요금에 들어갑니다.
-- 오늘 올리는 dist는 270,211바이트라 저장 요금은 한 달 1센트보다 훨씬 적고, 무료 플랜에서는 청구 없이 크레딧이 줄어듭니다(DAY 61 19장).
+- 오늘 올리는 dist는 270,253바이트라 저장 요금은 한 달 1센트보다 훨씬 적고, 무료 플랜에서는 청구 없이 크레딧이 줄어듭니다(DAY 61 19장).
 - **DAY 64 · 65에도 이 버킷을 쓰므로 지우지 않습니다.** 지울 때는 버킷을 비운 뒤 삭제합니다. 지운 버킷 이름은 다른 계정이 다시 만들 수 있습니다(AWS 문서).
 
 ## 오늘의 이름 — 수업용으로 정한 것

@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { API_URL } from "../api.js";
+import { API_URL } from "../api.ts";
+import type { Post } from "../types.ts";
 
 // 주소 / — 글 목록 : API 서버의 GET /posts
 function PostsPage() {
-  const [posts, setPosts] = useState(null); // 아직 받지 않았으면 null
+  const [posts, setPosts] = useState<Post[] | null>(null); // 아직 받지 않았으면 null
   const [message, setMessage] = useState("");
 
   useEffect(() => {
@@ -15,7 +16,8 @@ function PostsPage() {
         if (!response.ok) throw new Error(body.error.message);
         setPosts(body.data);
       } catch (error) {
-        setMessage(`글 목록을 받지 못했습니다 (${error.message})`);
+        // catch의 error는 unknown — Error인지 확인한 뒤 message를 씀
+        if (error instanceof Error) setMessage(`글 목록을 받지 못했습니다 (${error.message})`);
       }
     }
     loadPosts();
@@ -32,7 +34,7 @@ function PostsPage() {
           <li key={post.slug}>
             <Link to={`/posts/${post.slug}`}>{post.title}</Link>
             <p className="meta">
-              {post.date} · {post.User.name}
+              {post.date} · {post.User?.name}
             </p>
             <p>{post.summary}</p>
           </li>

@@ -1,6 +1,6 @@
 # study-blog-web
 
-공부 노트 API(study-blog-api)의 글을 받아 보여 주는 React 화면입니다. Vite로 빌드한 dist를 S3 버킷에 올려 정적 웹 사이트로 엽니다. (DAY 63)
+공부 노트 API(study-blog-api)의 글을 받아 보여 주는 React 화면입니다(TypeScript — DAY 41과 같은 Vite react-ts 설정). Vite로 빌드한 dist를 S3 버킷에 올려 정적 웹 사이트로 엽니다. (DAY 63)
 
 ## 실행 방법
 
@@ -31,6 +31,7 @@ npm run preview
 | 명령어 | 하는 일 |
 |---|---|
 | `npm run dev` | 개발 서버(http://localhost:5173) |
-| `npm run build` | `dist` 폴더에 배포할 파일을 만듦 |
+| `npm run build` | 타입 검사(`tsc -b`) 뒤 `dist` 폴더에 배포할 파일을 만듦 — 타입 오류가 있으면 만들지 않음 |
+| `npm run typecheck` | 타입 검사만(`tsc -b`) |
 | `npm run preview` | `dist`를 http://localhost:4173 에서 미리 봄 |
 | `npm run lint` | Oxlint로 코드 검사 |
