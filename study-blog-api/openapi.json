@@ -504,10 +504,10 @@
           "date": { "type": "string", "format": "date" },
           "summary": { "type": "string" },
           "cover_url": { "type": ["string", "null"], "description": "대표 그림 주소 — 없으면 null" },
-          "user_id": { "type": "integer", "description": "글쓴이 번호" },
+          "user_id": { "type": ["integer", "null"], "description": "글쓴이 번호 — 없으면 null" },
           "User": {
-            "type": "object",
-            "description": "글쓴이 — 글을 읽을 때만",
+            "type": ["object", "null"],
+            "description": "글쓴이 — 글을 읽을 때만, 없으면 null",
             "properties": { "name": { "type": "string" } }
           }
         }
