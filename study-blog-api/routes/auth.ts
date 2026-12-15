@@ -1,15 +1,26 @@
-// routes/auth.js — 인증 라우터 : /auth로 시작하는 주소 (DAY55)
+// routes/auth.ts — 인증 라우터 : /auth로 시작하는 주소 (DAY55)
 import express from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { User } from '../models.js';
-import requireAuth from '../middlewares/auth.js';
+import { UniqueConstraintError } from 'sequelize';
+import { User } from '../models.ts';
+import { env } from '../env.ts';
+import requireAuth from '../middlewares/auth.ts';
+import type { AuthUser } from '../middlewares/auth.ts';
 
 const router = express.Router();
+const JWT_SECRET = env('JWT_SECRET'); // .env에 없으면 서버가 켜지지 않음
+
+// 요청 본문의 모양 — 칸을 빠뜨릴 수 있어 모두 ?
+interface AuthBody {
+  email?: string;
+  password?: string;
+  name?: string;
+}
 
 // ① 회원가입 — POST /auth/signup (비밀번호는 bcrypt 해시로 바꿔 저장)
 router.post('/signup', async (req, res) => {
-  const { email, password, name } = req.body ?? {};
+  const { email, password, name }: AuthBody = req.body ?? {};
   if (!email || !password || !name) {
     return res.status(400).json({
       error: { message: 'email · password · name이 필요합니다' },
@@ -22,7 +33,7 @@ router.post('/signup', async (req, res) => {
   }
   try {
     const hash = await bcrypt.hash(password, 10); // 10 — 작업 계수
-    const maxId = await User.max('id');
+    const maxId: number | null = await User.max('id');
     const user = await User.create({
       id: (maxId ?? 0) + 1,
       email: email,
@@ -34,7 +45,7 @@ router.post('/signup', async (req, res) => {
     });
   } catch (error) {
     // 겹치는 email — MySQL의 UNIQUE가 거절함 (DAY 53과 같음)
-    if (error.name === 'SequelizeUniqueConstraintError') {
+    if (error instanceof UniqueConstraintError) {
       return res.status(409).json({ error: { message: '이미 있는 email입니다' } });
     }
     throw error;
@@ -43,7 +54,7 @@ router.post('/signup', async (req, res) => {
 
 // ② 로그인 — POST /auth/login (비밀번호가 맞으면 JWT를 발급)
 router.post('/login', async (req, res) => {
-  const { email, password } = req.body ?? {};
+  const { email, password }: AuthBody = req.body ?? {};
   if (!email || !password) {
     return res.status(400).json({
       error: { message: 'email과 password가 필요합니다' },
@@ -55,21 +66,21 @@ router.post('/login', async (req, res) => {
   if (user && user.password_hash) {
     ok = await bcrypt.compare(password, user.password_hash);
   }
-  if (!ok) {
+  if (!user || !ok) {
     // email과 비밀번호 가운데 어느 쪽이 틀렸는지 알려 주지 않음
     return res.status(401).json({
       error: { message: '이메일 또는 비밀번호가 맞지 않습니다' },
     });
   }
   // 토큰에 담을 것은 사람 번호만 — JWT_SECRET으로 서명, 1시간 뒤 만료
-  const payload = { id: user.id };
-  const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '1h' });
+  const payload: AuthUser = { id: user.id };
+  const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '1h' });
   res.json({ data: { token: token } });
 });
 
 // ③ 내 정보 — GET /auth/me (requireAuth가 토큰을 확인하고 req.user를 채움)
 router.get('/me', requireAuth, async (req, res) => {
-  const user = await User.findByPk(req.user.id, {
+  const user = await User.findByPk(req.user!.id, { // !: requireAuth를 지나 user가 있음
     attributes: ['id', 'email', 'name'], // password_hash는 빼고
   });
   if (!user) {
