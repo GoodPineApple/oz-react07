@@ -1,19 +1,30 @@
-// routes/posts.js — 글 라우터 : /posts로 시작하는 주소 (DAY56 — 대표 그림 올리기)
+// routes/posts.ts — 글 라우터 : /posts로 시작하는 주소 (DAY56 — 대표 그림 올리기)
 import express from 'express';
-import { User, Post } from '../models.js';
-import requireAuth from '../middlewares/auth.js';
-import upload from '../middlewares/upload.js';
+import type { Request, Response, NextFunction } from 'express';
+import { UniqueConstraintError, ForeignKeyConstraintError } from 'sequelize';
+import { User, Post } from '../models.ts';
+import type { PostModel } from '../models.ts';
+import requireAuth from '../middlewares/auth.ts';
+import upload from '../middlewares/upload.ts';
 
 const router = express.Router();
 
+// 요청 본문의 모양 — 칸을 빠뜨릴 수 있어 모두 ?, 글쓴이(user_id)는 받지 않음
+interface PostBody {
+  slug?: string;
+  title?: string;
+  date?: string;
+  summary?: string;
+}
+
 // ① 글 목록 — GET /posts, 제목으로 거르기 — GET /posts?q=use
 router.get('/', async (req, res) => {
-  const { q } = req.query;
+  const q = req.query.q; // 글자가 아닐 수도 있음(?q=a&q=b면 배열)
   const posts = await Post.findAll({
     include: { model: User, attributes: ['name'] }, // 글쓴이 이름 — JOIN
     order: [['id', 'ASC']],
   });
-  const found = q ? posts.filter((p) => p.title.includes(q)) : posts;
+  const found = typeof q === 'string' ? posts.filter((p) => p.title.includes(q)) : posts;
   res.json({ data: found });
 });
 
@@ -31,29 +42,29 @@ router.get('/:slug', async (req, res) => {
 
 // ③ 글 쓰기 — POST /posts (로그인 필요 — 글쓴이는 토큰의 사람)
 router.post('/', requireAuth, async (req, res) => {
-  const { slug, title, date, summary } = req.body ?? {};
+  const { slug, title, date, summary }: PostBody = req.body ?? {};
   if (!slug || !title || !date || !summary) {
     return res.status(400).json({
       error: { message: 'slug · title · date · summary가 필요합니다' },
     });
   }
   try {
-    const maxId = await Post.max('id'); // 가장 큰 번호 — 글이 없으면 null
+    const maxId: number | null = await Post.max('id'); // 가장 큰 번호 — 글이 없으면 null
     const post = await Post.create({
       id: (maxId ?? 0) + 1, // 지운 글이 있어도 겹치지 않는 번호
       slug: slug,
       title: title,
       date: date,
       summary: summary,
-      user_id: req.user.id, // 본문의 user_id가 아니라 토큰으로 확인한 사람
+      user_id: req.user!.id, // 본문의 user_id가 아니라 토큰으로 확인한 사람
     });
     res.status(201).json({ data: post });
   } catch (error) {
     // MySQL이 거절한 값 — 겹치는 slug(UNIQUE)는 409, 없는 글쓴이(외래키)는 400
-    if (error.name === 'SequelizeUniqueConstraintError') {
+    if (error instanceof UniqueConstraintError) {
       return res.status(409).json({ error: { message: '이미 있는 slug입니다' } });
     }
-    if (error.name === 'SequelizeForeignKeyConstraintError') {
+    if (error instanceof ForeignKeyConstraintError) {
       return res.status(400).json({ error: { message: '없는 사용자입니다' } });
     }
     throw error; // 그 밖의 오류는 오류 처리 미들웨어로 — 500
@@ -66,10 +77,10 @@ router.patch('/:slug', requireAuth, async (req, res) => {
   if (!post) {
     return res.status(404).json({ error: { message: '글을 찾을 수 없습니다' } });
   }
-  if (post.user_id !== req.user.id) {
+  if (post.user_id !== req.user!.id) {
     return res.status(403).json({ error: { message: '내 글만 고칠 수 있습니다' } });
   }
-  const { title, summary } = req.body ?? {};
+  const { title, summary }: PostBody = req.body ?? {};
   if (title) post.title = title;
   if (summary) post.summary = summary;
   await post.save(); // 바뀐 칸만 UPDATE
@@ -82,20 +93,29 @@ router.delete('/:slug', requireAuth, async (req, res) => {
   if (!post) {
     return res.status(404).json({ error: { message: '글을 찾을 수 없습니다' } });
   }
-  if (post.user_id !== req.user.id) {
+  if (post.user_id !== req.user!.id) {
     return res.status(403).json({ error: { message: '내 글만 지울 수 있습니다' } });
   }
   await post.destroy(); // 찾은 행을 DELETE
   res.status(204).end();
 });
 
+// Express의 req에 post 칸을 더함 — findMyPost를 지난 요청에만 있어 ?
+declare global {
+  namespace Express {
+    interface Request {
+      post?: PostModel;
+    }
+  }
+}
+
 // 내 글 확인 — 글을 찾아 요청한 사람의 글이면 req.post에 담고 다음으로 (⑥에서 씀)
-async function findMyPost(req, res, next) {
+async function findMyPost(req: Request, res: Response, next: NextFunction) {
   const post = await Post.findOne({ where: { slug: req.params.slug } });
   if (!post) {
     return res.status(404).json({ error: { message: '글을 찾을 수 없습니다' } });
   }
-  if (post.user_id !== req.user.id) {
+  if (post.user_id !== req.user!.id) {
     return res.status(403).json({
       error: { message: '내 글에만 그림을 올릴 수 있습니다' },
     });
@@ -116,9 +136,10 @@ router.post(
         error: { message: 'cover 필드에 그림 파일이 필요합니다' },
       });
     }
-    req.post.cover_url = `/uploads/${req.file.filename}`; // 그림을 받을 주소
-    await req.post.save(); // 바뀐 칸만 UPDATE
-    res.json({ data: req.post });
+    const post = req.post!; // findMyPost가 담은 글 — 여기까지 왔으면 있음
+    post.cover_url = `/uploads/${req.file.filename}`; // 그림을 받을 주소
+    await post.save(); // 바뀐 칸만 UPDATE
+    res.json({ data: post });
   },
 );
 

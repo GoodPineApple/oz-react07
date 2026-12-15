@@ -1,6 +1,6 @@
-// routes/users.js — 사용자 라우터 : /users로 시작하는 주소 (DAY55)
+// routes/users.ts — 사용자 라우터 : /users로 시작하는 주소 (DAY55)
 import express from 'express';
-import { User, Post } from '../models.js';
+import { User, Post } from '../models.ts';
 
 const router = express.Router();
 

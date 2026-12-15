@@ -1,14 +1,16 @@
-// app.js — 공부 노트 API : 미들웨어 · CORS · 라우터 · 올린 파일 · MySQL 연결 (DAY56)
+// app.ts — 공부 노트 API : 미들웨어 · CORS · 라우터 · 올린 파일 · MySQL 연결 (DAY56)
 import express from 'express';
+import type { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
-import { sequelize } from './db.js';
-import logger from './middlewares/logger.js';
-import postsRouter from './routes/posts.js';
-import usersRouter from './routes/users.js';
-import authRouter from './routes/auth.js';
+import multer from 'multer';
+import { sequelize } from './db.ts';
+import logger from './middlewares/logger.ts';
+import postsRouter from './routes/posts.ts';
+import usersRouter from './routes/users.ts';
+import authRouter from './routes/auth.ts';
 
 const app = express();
-const PORT = process.env.PORT || 8080;
+const PORT = Number(process.env.PORT || 8080);
 
 // 응답 헤더에서 X-Powered-By: Express를 빼기
 app.disable('x-powered-by');
@@ -39,14 +41,19 @@ app.use((req, res) => {
   res.status(404).json({ error: { message: '없는 주소입니다' } });
 });
 
+// 오류의 모양 — express.json · fileFilter가 만든 오류는 status(400 · 413)를 가짐
+interface HttpError extends Error {
+  status?: number;
+}
+
 // ⑦ 오류 처리 — 매개변수 넷, 스택은 서버 터미널에만
-app.use((err, req, res, next) => {
+app.use((err: HttpError, req: Request, res: Response, next: NextFunction) => {
   console.error(err.stack);
+  let status = err.status || 500;
   // 파일 받기에서 난 multer의 오류 — 파일이 크면 413, 그 밖은 400 (DAY56)
-  if (err.name === 'MulterError') {
-    err.status = err.code === 'LIMIT_FILE_SIZE' ? 413 : 400;
+  if (err instanceof multer.MulterError) {
+    status = err.code === 'LIMIT_FILE_SIZE' ? 413 : 400;
   }
-  const status = err.status || 500;
   const message = status < 500 ? err.message : '서버에서 오류가 났습니다';
   res.status(status).json({ error: { message } });
 });
