@@ -1,6 +1,7 @@
-// validate.js — Atlas에 붙지 않고 해 보는 모델 · 검사 · 조건 문서 (npm run validate)
-import { User, Post, Comment } from './models.js';
-import { postFilter } from './routes/posts.js';
+// validate.ts — Atlas에 붙지 않고 해 보는 모델 · 검사 · 조건 문서 (npm run validate)
+import mongoose from 'mongoose';
+import { User, Post, Comment } from './models.ts';
+import { postFilter } from './routes/posts.ts';
 
 // ① 세 모델이 쓰는 컬렉션 이름
 console.log(User.collection.collectionName, Post.collection.collectionName,
@@ -21,11 +22,14 @@ console.log('통과');
 try {
   await new Comment({ text: '어느 글의 댓글인지 모르는 댓글' }).validate();
 } catch (error) {
-  console.log(error.name);
-  console.log(error.message);
+  // catch의 error는 unknown — Mongoose의 ValidationError인지 확인한 뒤 씀
+  if (error instanceof mongoose.Error.ValidationError) {
+    console.log(error.name);
+    console.log(error.message);
+  }
 }
 
-// ④ 쿼리 스트링 → MongoDB에 보낼 조건 문서 (routes/posts.js의 postFilter)
+// ④ 쿼리 스트링 → MongoDB에 보낼 조건 문서 (routes/posts.ts의 postFilter)
 console.log(postFilter({ tag: 'Hook' }));
 console.log(postFilter({ from: '2026-10-02', to: '2026-10-31' }));
 console.log(postFilter({ tag: 'Hook', q: 'use' }));

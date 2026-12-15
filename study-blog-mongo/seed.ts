@@ -1,10 +1,12 @@
-// seed.js — study_blog의 users · posts · comments를 처음 상태로 (npm run seed)
+// seed.ts — study_blog의 users · posts · comments를 처음 상태로 (npm run seed)
 // 세 컬렉션의 문서를 모두 지우고 다시 넣음 — DAY 46 · 52에서 넣은 문서도 지워짐
 import mongoose from 'mongoose';
 import { readFile } from 'node:fs/promises';
-import { User, Post, Comment } from './models.js';
+import { env } from './env.ts';
+import { User, Post, Comment } from './models.ts';
+import type { IPost } from './models.ts';
 
-await mongoose.connect(process.env.MONGODB_URI, { dbName: 'study_blog' });
+await mongoose.connect(env('MONGODB_URI'), { dbName: 'study_blog' });
 
 // ① 지우기 — 조건이 빈 deleteMany({})는 모든 문서
 await Comment.deleteMany({});
@@ -19,7 +21,7 @@ const [sky, sea] = await User.create([
 ]);
 
 // ③ 글 셋 — data/posts.json(DAY 43의 글 + tags)에 글쓴이 문서의 _id를 붙여서
-const data = JSON.parse(await readFile('data/posts.json', 'utf8'));
+const data: IPost[] = JSON.parse(await readFile('data/posts.json', 'utf8'));
 const [first, second] = await Post.create([
   { ...data[0], author: sky._id },
   { ...data[1], author: sky._id },
