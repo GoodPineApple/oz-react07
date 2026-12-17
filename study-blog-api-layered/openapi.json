@@ -1,0 +1,631 @@
+{
+  "openapi": "3.1.2",
+  "info": {
+    "title": "공부 노트 API",
+    "version": "1.0.0",
+    "description": "study-blog-api(DAY 50~58)의 명세입니다. 성공 응답은 { data }, 실패 응답은 { error: { message } }입니다. 모든 요청에 공통 — 없는 주소는 404 「없는 주소입니다」, 서버 쪽 오류는 500 「서버에서 오류가 났습니다」, JSON 본문의 charset을 읽을 수 없으면 415입니다."
+  },
+  "servers": [
+    { "url": "http://localhost:8080", "description": "npm start로 켠 내 컴퓨터의 서버" }
+  ],
+  "tags": [
+    { "name": "auth", "description": "회원가입 · 로그인 · 내 정보" },
+    { "name": "posts", "description": "글 읽기 · 쓰기 · 고치기 · 지우기 · 대표 그림" },
+    { "name": "users", "description": "사용자와 사용자의 글" },
+    { "name": "files", "description": "올린 그림 파일 · 서버 확인" }
+  ],
+  "paths": {
+    "/auth/signup": {
+      "post": {
+        "tags": ["auth"],
+        "summary": "회원가입",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Signup" },
+              "example": { "email": "cloud@example.com", "password": "blue-cloud-2026", "name": "윤구름" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "가입함 — 비밀번호 해시는 응답에 없음",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/UserData" },
+                "example": { "data": { "id": 4, "email": "cloud@example.com", "name": "윤구름" } }
+              }
+            }
+          },
+          "400": {
+            "description": "칸이 빠짐 · 비밀번호가 8자보다 짧음 · JSON 형식이 틀림",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "error": { "message": "비밀번호는 8자 이상이어야 합니다" } }
+              }
+            }
+          },
+          "409": {
+            "description": "이미 있는 email",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "error": { "message": "이미 있는 email입니다" } }
+              }
+            }
+          },
+          "413": { "$ref": "#/components/responses/BodyTooLarge" }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": ["auth"],
+        "summary": "로그인 — 토큰 발급",
+        "description": "같은 IP에서 15분 동안 로그인에 5번 실패하면 그 뒤 로그인은 429입니다(성공한 로그인은 세지 않음).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Login" },
+              "example": { "email": "cloud@example.com", "password": "blue-cloud-2026" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "로그인함 — 1시간 동안 쓰는 토큰",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TokenData" },
+                "example": { "data": { "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.…" } }
+              }
+            }
+          },
+          "400": {
+            "description": "email · password가 빠짐 · JSON 형식이 틀림",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "error": { "message": "email과 password가 필요합니다" } }
+              }
+            }
+          },
+          "401": {
+            "description": "email이나 비밀번호가 틀림 (어느 쪽인지 알려 주지 않음)",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "error": { "message": "이메일 또는 비밀번호가 맞지 않습니다" } }
+              }
+            }
+          },
+          "413": { "$ref": "#/components/responses/BodyTooLarge" },
+          "429": {
+            "description": "로그인 실패가 너무 많음",
+            "headers": {
+              "Retry-After": { "description": "몇 초 뒤에 다시 보내면 되는지", "schema": { "type": "integer" } },
+              "RateLimit": { "description": "남은 횟수(r)와 다시 셀 때까지 남은 초(t)", "schema": { "type": "string" } }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "error": { "message": "로그인 시도가 너무 많습니다. 잠시 뒤 다시 시도하세요" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "tags": ["auth"],
+        "summary": "내 정보",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "토큰의 사람",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/UserData" },
+                "example": { "data": { "id": 4, "email": "cloud@example.com", "name": "윤구름" } }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/UserNotFound" }
+        }
+      }
+    },
+    "/posts": {
+      "get": {
+        "tags": ["posts"],
+        "summary": "글 목록",
+        "parameters": [
+          { "name": "q", "in": "query", "required": false, "description": "제목에 이 글자가 든 글만", "schema": { "type": "string" }, "example": "use" }
+        ],
+        "responses": {
+          "200": {
+            "description": "글 배열 — 글쓴이 이름(User.name)과 함께",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": { "data": { "type": "array", "items": { "$ref": "#/components/schemas/Post" } } }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["posts"],
+        "summary": "글 쓰기",
+        "description": "글쓴이는 본문이 아니라 토큰의 사람입니다.",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/NewPost" },
+              "example": { "slug": "context-api", "title": "Context API — 함께 쓰는 값", "date": "2026-11-14", "summary": "props 없이 여러 컴포넌트가 같은 값을 꺼내 씁니다." }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "넣은 글",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PostData" },
+                "example": { "data": { "id": 4, "slug": "context-api", "title": "Context API — 함께 쓰는 값", "date": "2026-11-14", "summary": "props 없이 여러 컴포넌트가 같은 값을 꺼내 씁니다.", "user_id": 4 } }
+              }
+            }
+          },
+          "400": {
+            "description": "칸이 빠짐 · JSON 형식이 틀림 · 토큰의 사용자가 없음",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "error": { "message": "slug · title · date · summary가 필요합니다" } }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "409": {
+            "description": "이미 있는 slug",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "error": { "message": "이미 있는 slug입니다" } }
+              }
+            }
+          },
+          "413": { "$ref": "#/components/responses/BodyTooLarge" }
+        }
+      }
+    },
+    "/posts/{slug}": {
+      "parameters": [
+        { "name": "slug", "in": "path", "required": true, "description": "글의 주소 이름", "schema": { "type": "string" }, "example": "use-state" }
+      ],
+      "get": {
+        "tags": ["posts"],
+        "summary": "글 하나",
+        "responses": {
+          "200": {
+            "description": "글 하나 — 글쓴이 이름(User.name)과 함께",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PostData" },
+                "example": { "data": { "id": 1, "slug": "use-state", "title": "useState — 바뀌는 값을 기억하는 훅", "date": "2026-10-01", "summary": "useState는 다시 그려도 값을 기억하고, set 함수로 값을 바꾸면 화면을 다시 그리게 하는 React 훅입니다.", "cover_url": null, "user_id": 1, "User": { "name": "김하늘" } } }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/PostNotFound" }
+        }
+      },
+      "patch": {
+        "tags": ["posts"],
+        "summary": "글 고치기 — 보낸 칸만",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/EditPost" },
+              "example": { "title": "Context API — 전역 상태" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "고친 글",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PostData" },
+                "example": { "data": { "id": 4, "slug": "context-api", "title": "Context API — 전역 상태", "date": "2026-11-14", "summary": "props 없이 여러 컴포넌트가 같은 값을 꺼내 씁니다.", "cover_url": null, "user_id": 4 } }
+              }
+            }
+          },
+          "400": {
+            "description": "JSON 형식이 틀림",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "error": { "message": "JSON 형식이 올바르지 않습니다" } }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": {
+            "description": "남의 글",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "error": { "message": "내 글만 고칠 수 있습니다" } }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/PostNotFound" },
+          "413": { "$ref": "#/components/responses/BodyTooLarge" }
+        }
+      },
+      "delete": {
+        "tags": ["posts"],
+        "summary": "글 지우기",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "204": { "description": "지움 — 본문 없음" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": {
+            "description": "남의 글",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "error": { "message": "내 글만 지울 수 있습니다" } }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/PostNotFound" }
+        }
+      }
+    },
+    "/posts/{slug}/cover": {
+      "parameters": [
+        { "name": "slug", "in": "path", "required": true, "description": "글의 주소 이름", "schema": { "type": "string" }, "example": "context-api" }
+      ],
+      "post": {
+        "tags": ["posts"],
+        "summary": "대표 그림 올리기",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["cover"],
+                "properties": {
+                  "cover": { "type": "string", "contentMediaType": "application/octet-stream", "description": "그림 파일 — 확장자 png · jpg · jpeg, 1MB까지" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "그림 주소(cover_url)가 들어간 글",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PostData" },
+                "example": { "data": { "id": 4, "slug": "context-api", "title": "Context API — 함께 쓰는 값", "date": "2026-11-14", "summary": "props 없이 여러 컴포넌트가 같은 값을 꺼내 씁니다.", "cover_url": "/uploads/fcb81c0c-41f9-4665-8446-3c35e8c3dbdc.png", "user_id": 4 } }
+              }
+            }
+          },
+          "400": {
+            "description": "파일이 없음 · 그림이 아닌 확장자 · cover가 아닌 필드",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "error": { "message": "png · jpg 그림만 올릴 수 있습니다" } }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": {
+            "description": "남의 글",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "error": { "message": "내 글에만 그림을 올릴 수 있습니다" } }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/PostNotFound" },
+          "413": {
+            "description": "파일이 1MB보다 큼",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "error": { "message": "파일이 너무 큽니다" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users": {
+      "get": {
+        "tags": ["users"],
+        "summary": "사용자 목록",
+        "responses": {
+          "200": {
+            "description": "사용자 배열 — 비밀번호 해시는 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": { "data": { "type": "array", "items": { "$ref": "#/components/schemas/User" } } }
+                },
+                "example": { "data": [{ "id": 1, "email": "sky@example.com", "name": "김하늘" }, { "id": 2, "email": "sea@example.com", "name": "이바다" }, { "id": 3, "email": "star@example.com", "name": "박별" }, { "id": 4, "email": "cloud@example.com", "name": "윤구름" }] }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{id}": {
+      "parameters": [
+        { "name": "id", "in": "path", "required": true, "description": "사용자 번호", "schema": { "type": "integer" }, "example": 1 }
+      ],
+      "get": {
+        "tags": ["users"],
+        "summary": "사용자 한 명",
+        "responses": {
+          "200": {
+            "description": "사용자 한 명",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/UserData" },
+                "example": { "data": { "id": 1, "email": "sky@example.com", "name": "김하늘" } }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/UserNotFound" }
+        }
+      }
+    },
+    "/users/{id}/posts": {
+      "parameters": [
+        { "name": "id", "in": "path", "required": true, "description": "사용자 번호", "schema": { "type": "integer" }, "example": 1 }
+      ],
+      "get": {
+        "tags": ["users"],
+        "summary": "사용자의 글 목록",
+        "responses": {
+          "200": {
+            "description": "그 사람이 쓴 글 — 번호 · slug · 제목 · 날짜만",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": ["id", "slug", "title", "date"],
+                        "properties": {
+                          "id": { "type": "integer" },
+                          "slug": { "type": "string" },
+                          "title": { "type": "string" },
+                          "date": { "type": "string", "format": "date" }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": { "data": [{ "id": 1, "slug": "use-state", "title": "useState — 바뀌는 값을 기억하는 훅", "date": "2026-10-01" }, { "id": 2, "slug": "use-effect", "title": "useEffect — 그린 뒤에 할 일", "date": "2026-10-02" }] }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/UserNotFound" }
+        }
+      }
+    },
+    "/uploads/{filename}": {
+      "parameters": [
+        { "name": "filename", "in": "path", "required": true, "description": "올릴 때 서버가 정한 저장 이름(UUID + 확장자)", "schema": { "type": "string" } }
+      ],
+      "get": {
+        "tags": ["files"],
+        "summary": "올린 그림 파일",
+        "description": "uploads 폴더의 파일을 그대로 보냅니다(express.static).",
+        "responses": {
+          "200": {
+            "description": "그림 파일",
+            "content": { "image/png": {}, "image/jpeg": {} }
+          },
+          "404": {
+            "description": "없는 파일",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "error": { "message": "없는 주소입니다" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/": {
+      "get": {
+        "tags": ["files"],
+        "summary": "서버 확인",
+        "responses": {
+          "200": {
+            "description": "서버가 켜져 있음",
+            "content": {
+              "application/json": {
+                "schema": { "type": "object", "required": ["data"], "properties": { "data": { "type": "string" } } },
+                "example": { "data": "공부 노트 API" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "POST /auth/login으로 받은 토큰 — Authorization: Bearer 토큰"
+      }
+    },
+    "schemas": {
+      "Post": {
+        "type": "object",
+        "required": ["id", "slug", "title", "date", "summary", "user_id"],
+        "properties": {
+          "id": { "type": "integer" },
+          "slug": { "type": "string" },
+          "title": { "type": "string" },
+          "date": { "type": "string", "format": "date" },
+          "summary": { "type": "string" },
+          "cover_url": { "type": ["string", "null"], "description": "대표 그림 주소 — 없으면 null" },
+          "user_id": { "type": ["integer", "null"], "description": "글쓴이 번호 — 없으면 null" },
+          "User": {
+            "type": ["object", "null"],
+            "description": "글쓴이 — 글을 읽을 때만, 없으면 null",
+            "properties": { "name": { "type": "string" } }
+          }
+        }
+      },
+      "PostData": {
+        "type": "object",
+        "required": ["data"],
+        "properties": { "data": { "$ref": "#/components/schemas/Post" } }
+      },
+      "NewPost": {
+        "type": "object",
+        "required": ["slug", "title", "date", "summary"],
+        "properties": {
+          "slug": { "type": "string" },
+          "title": { "type": "string" },
+          "date": { "type": "string", "format": "date" },
+          "summary": { "type": "string" }
+        }
+      },
+      "EditPost": {
+        "type": "object",
+        "description": "보낸 칸만 고침",
+        "properties": {
+          "title": { "type": "string" },
+          "summary": { "type": "string" }
+        }
+      },
+      "User": {
+        "type": "object",
+        "required": ["id", "email", "name"],
+        "properties": {
+          "id": { "type": "integer" },
+          "email": { "type": "string" },
+          "name": { "type": "string" }
+        }
+      },
+      "UserData": {
+        "type": "object",
+        "required": ["data"],
+        "properties": { "data": { "$ref": "#/components/schemas/User" } }
+      },
+      "Signup": {
+        "type": "object",
+        "required": ["email", "password", "name"],
+        "properties": {
+          "email": { "type": "string" },
+          "password": { "type": "string", "minLength": 8 },
+          "name": { "type": "string" }
+        }
+      },
+      "Login": {
+        "type": "object",
+        "required": ["email", "password"],
+        "properties": {
+          "email": { "type": "string" },
+          "password": { "type": "string" }
+        }
+      },
+      "TokenData": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["token"],
+            "properties": { "token": { "type": "string" } }
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": ["message"],
+            "properties": { "message": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "토큰이 없음 · 틀림 · 만료됨",
+        "headers": {
+          "WWW-Authenticate": { "description": "인증 방식 — Bearer", "schema": { "type": "string" } }
+        },
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" },
+            "example": { "error": { "message": "로그인이 필요합니다" } }
+          }
+        }
+      },
+      "PostNotFound": {
+        "description": "없는 글",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" },
+            "example": { "error": { "message": "글을 찾을 수 없습니다" } }
+          }
+        }
+      },
+      "UserNotFound": {
+        "description": "없는 사용자",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" },
+            "example": { "error": { "message": "사용자를 찾을 수 없습니다" } }
+          }
+        }
+      },
+      "BodyTooLarge": {
+        "description": "JSON 본문이 10kb보다 큼",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" },
+            "example": { "error": { "message": "본문이 너무 큽니다" } }
+          }
+        }
+      }
+    }
+  }
+}
