@@ -19,7 +19,7 @@ git clone -b day57 https://github.com/GoodPineApple/oz-react07.git day57
 | `study-blog-api/routes/posts.ts` · `users.ts` · `auth.ts` | 실패 응답을 모두 `throw httpError(…)`로(메시지는 DAY 56과 같음), auth.ts ② 로그인에 `loginLimiter`를 붙임 (16 · 18 · 23 · 28 · 44 · 46장) |
 | `study-blog-api/middlewares/upload.ts` | fileFilter의 오류를 `cb(httpError(400, …))`로 — DAY 56에 이 파일에 적던 HttpError는 errors.ts로, 나머지는 DAY 56 그대로 |
 | `study-blog-api/package.json` | DAY 56의 패키지에 express-rate-limit · morgan이, devDependencies에 @types/morgan이 더해짐 (8 · 46장) |
-| `study-blog-api/study-blog-api.postman_collection.json` | Postman에서 불러올 컬렉션 — 정상 · 실패 케이스 요청 열다섯과 pm.test 검사 (38 · 39장) |
+| `study-blog-api/study-blog-api.postman_collection.json` | 수업 중 Postman 실습에서 불러올 수 있는 컬렉션 — 정상 · 실패 케이스 요청 열다섯과 pm.test 검사(장표에서는 다루지 않음, 아래 「Postman 컬렉션」) |
 | `study-blog-api/big-post.json` | DAY 51과 같은 파일 — 요약에 「가」를 4,000번 넣은 12,095바이트 글, 10kb를 넘어 413을 볼 때 씀 |
 | `study-blog-api/db.ts` · `env.ts` · `models.ts` · `tsconfig.json` · `auth.sql` · `cover.sql` · `.env.example` · `.gitignore` · `cover.png` · `cover.jpg` · `big.png` · `fake.png` · `signup.json` · `login.json` · `wrong-login.json` · `new-post.json` · `edit-post.json` | DAY 56 판 그대로 |
 | (지운 파일) `middlewares/logger.ts` | DAY 51의 요청 로그 미들웨어 — 같은 일을 morgan이 함 (31장) |
@@ -69,10 +69,10 @@ study-blog-api 폴더에서 켠 뒤, 새 터미널에서 차례로 칩니다. �
 
 ## Postman 컬렉션
 
-`study-blog-api/study-blog-api.postman_collection.json` — Postman Collection v2.1 형식의 요청 열다섯입니다(장표 39장 오른쪽 목록). 요청마다 Post-response 검사(pm.test — 상태 코드 · 메시지)가 있고, 컬렉션 자체에 모든 요청 뒤에 도는 응답 형식 검사(실패는 `{ error: { message } }`, 204가 아닌 성공은 `{ data }`)가 있습니다. 컬렉션 변수는 `base_url`(`http://localhost:8080`)과 `token`(「로그인 (200)」의 검사가 받은 토큰을 담음)입니다.
+`study-blog-api/study-blog-api.postman_collection.json` — Postman Collection v2.1 형식의 요청 열다섯입니다. 요청마다 Post-response 검사(pm.test — 상태 코드 · 메시지)가 있고, 컬렉션 자체에 모든 요청 뒤에 도는 응답 형식 검사(실패는 `{ error: { message } }`, 204가 아닌 성공은 `{ data }`)가 있습니다. 컬렉션 변수는 `base_url`(`http://localhost:8080`)과 `token`(「로그인 (200)」의 검사가 받은 토큰을 담음)입니다.
 
 - **불러오기 · 실행** — Postman 문서 기준 : 워크스페이스에서 Import로 파일을 고르거나 끌어 놓고, 컬렉션을 고른 뒤 Run → Run type에서 Functional · Local → Start run. 요청을 차례로 보내고 요청마다 검사 결과가 남습니다(앱 판에 따라 메뉴 이름이 다를 수 있음).
-- **계정** — 로그인하지 않아도(가벼운 API 클라이언트) 요청을 보내고 Post-response 스크립트를 쓸 수 있지만, 컬렉션 · 컬렉션 변수 · 불러오기는 워크스페이스(무료 계정으로 로그인)에서 씁니다(장표 40장).
+- **계정** — 로그인하지 않아도(가벼운 API 클라이언트) 요청을 보내고 Post-response 스크립트를 쓸 수 있지만, 컬렉션 · 컬렉션 변수 · 불러오기는 워크스페이스(무료 계정으로 로그인)에서 씁니다.
 - **시작 상태** — 윤구름이 가입해 있고 context-api 글이 없어야 합니다(위 「돌리는 차례」와 같음). 끝에서 context-api를 지우므로 다시 돌릴 수 있습니다.
 - **주의** — 컬렉션에는 틀린 비밀번호 로그인(401)이 하나 있어, 15분 안에 여섯 번 돌리면 여섯째의 「로그인 (200)」이 429가 되고, 토큰이 없어 뒤 요청의 검사가 실패합니다. 서버를 다시 켜면 처음부터입니다.
 - 오늘 완성 코드에서는 요청 열다섯의 검사 마흔둘이 모두 통과합니다. DAY 56 코드에 돌리면 「JSON 형식이 틀린 본문 (400)」의 메시지 검사 하나가 실패합니다(영어 메시지).
@@ -106,7 +106,7 @@ study-blog-api 폴더에서 켠 뒤, 새 터미널에서 차례로 칩니다. �
 | 없는 글인데 200 `{"data":null}` | `httpError(404, …)`만 쓰고 `throw`를 빠뜨림 — 오류를 만들기만 하고 아래 줄 `res.json`이 실행됨. ②(글 하나)에서 빠뜨리면 `npm run typecheck`도 통과하므로 요청을 보내 확인 (장표 18 · 49장) |
 | 500 응답에 `connect ECONNREFUSED …` 같은 서버 정보 | ⑦에서 500 이상도 `error.message`를 그대로 보냄 — 500 이상은 「서버에서 오류가 났습니다」 (20 · 49장) |
 | 맞는 비밀번호인데 429 | 같은 IP에서 로그인 실패가 5번을 넘음 — Retry-After의 초를 기다리거나 서버를 다시 켬 (29 · 30장) |
-| Postman 컬렉션의 여섯째 실행에서 검사가 줄줄이 실패 | 컬렉션의 틀린 비밀번호 요청이 쌓여 로그인이 429 — 서버를 다시 켬 (40장) |
+| Postman 컬렉션의 여섯째 실행에서 검사가 줄줄이 실패 | 컬렉션의 틀린 비밀번호 요청이 쌓여 로그인이 429 — 서버를 다시 켬 (29 · 30장) |
 | 실패 응답에 영어 메시지 | ⑦에서 `toHttpError(err)`를 거치지 않음 (21장) |
 | 401에 `WWW-Authenticate`가 없음 | ⑦의 `if (error.headers) res.set(error.headers);`가 빠짐 (22장) |
 | 요청마다 로그가 두 줄 | middlewares/logger.ts(`app.use(logger)`)와 morgan을 함께 둠 — logger.ts를 지움 (31장) |
