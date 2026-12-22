@@ -1,6 +1,6 @@
 # study-blog-web
 
-공부 노트 API(study-blog-api)의 글을 받아 보여 주는 React 화면입니다(TypeScript — DAY 41과 같은 Vite react-ts 설정). Vite로 빌드한 dist를 S3 버킷에 올려 정적 웹 사이트로 엽니다. (DAY 63)
+공부 노트 API(study-blog-api)의 글을 받아 보여 주는 React 화면입니다(TypeScript — DAY 41과 같은 Vite react-ts 설정). Vite로 빌드한 dist를 GitHub Codespaces에서 미리 보고, S3 버킷에 올려 정적 웹 사이트로 엽니다. (DAY 63)
 
 ## 실행 방법
 
@@ -14,6 +14,8 @@ npm run preview
 ```
 
 - 내 컴퓨터에서 켠 API를 부를 때 — `VITE_API_URL=http://localhost:8080`
+- GitHub Codespaces에서 켠 API를 부를 때 — `VITE_API_URL=https://이름-8080.app.github.dev`
+- GitHub Codespaces에서 Nginx를 앞에 둔 API를 부를 때 — `VITE_API_URL=https://이름-80.app.github.dev` (DAY 64)
 - EC2에 올린 API를 부를 때 — `VITE_API_URL=http://공인IP:8080`
 - 도메인과 HTTPS를 붙인 API를 부를 때 — `VITE_API_URL=https://api.도메인` (DAY 64)
 - 값은 `npm run build` 때 JS 파일에 들어갑니다. 값을 바꾸면 다시 빌드합니다.
