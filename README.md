@@ -18,6 +18,7 @@ npm run dev
 - 이 저장소에는 push하지 않습니다. 도전과제는 내 cafe-order 저장소에 push합니다.
 - DAY 43부터(데이터베이스)는 `study-blog/db` 폴더의 SQL 파일을 TiDB Cloud의 SQL Editor에 붙여 넣어 씁니다. `npm install` 은 하지 않아도 됩니다 — 그날 브랜치의 README를 봅니다.
 - DAY 46 · 47도 `study-blog/db` 폴더의 파일을 씁니다(DAY 46은 MongoDB Atlas · Compass). DAY 48부터(Node.js · Express)는 그날 폴더에 들어가 `npm install` 뒤 그날 브랜치의 README 차례대로 켭니다.
+- DAY 62~65(AWS 배포)는 내 컴퓨터에 받지 않고 GitHub Codespaces에서 합니다. DAY 62에 https://github.com/codespaces/new/GoodPineApple/oz-react07/tree/day62 에서 codespace를 만들고, 다음 날부터는 https://github.com/codespaces 에서 다시 열어 `git switch day63`처럼 그날 브랜치로 바꿉니다. 차례는 그날 브랜치의 README를 봅니다.
 - `.env`가 필요한 날은 `.env.example`을 `.env`로 복사해 내 값을 적습니다. `.env`는 어디에도 올리지 않습니다.
 
 ## 코드가 꼬였을 때
