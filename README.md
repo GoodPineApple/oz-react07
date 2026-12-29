@@ -13,14 +13,14 @@ git pull
 
 | 파일 | 쓰는 곳 |
 |---|---|
-| `배포점검표.md` | 오늘 채우는 배포 점검표 — 절 ①~⑪, 줄마다 볼 것 · 어디서 · 명령 · 기대 결과 · 실제 결과 · 확인 칸 (장표 46 · 47장) |
+| `배포점검표.md` | 오늘 채우는 배포 점검표 — 절 ①~⑪, 줄마다 볼 것 · 어디서 · 명령 · 기대 결과 · 실제 결과 · 확인 칸 (장표 52 · 53장) |
 | `README.md` | 이 문서 — codespace 다시 열기 · 통합 점검 차례 · 오류가 보일 때 · 받은 체크리스트를 고칠 때 · 요금 · 정리 순서 |
 
 코드는 DAY 64 그대로입니다 — `study-blog-api/`(12판) · `study-blog-web/`(둘 다 TypeScript) · `nginx/study-blog-api`. 이 브랜치에 세 폴더가 함께 있어, codespace에서 `git switch day65`를 해도 앱이 그대로 돕니다.
 
 ## 준비 (장표 8장)
 
-1. **codespace** — DAY 62에 만들어 DAY 64까지 쓴 codespace를 https://github.com/codespaces 에서 다시 엽니다. 지웠다면 DAY 62 23장처럼 다시 만들되 주소의 끝을 `/tree/day65`로 하고, Node.js 26 · `.env` · PM2 · Nginx · `.env.local` · 빌드까지 DAY 62~64의 차례를 다시 합니다.
+1. **codespace** — DAY 62에 만들어 DAY 64까지 쓴 codespace를 https://github.com/codespaces 에서 다시 엽니다. 지웠다면 DAY 62 24장처럼 다시 만들되 주소의 끝을 `/tree/day65`로 하고, Node.js 26 · `.env` · PM2 · Nginx · `.env.local` · 빌드까지 DAY 62~64의 차례를 다시 합니다.
 2. **.env · .env.local** — DAY 62~64에 적은 값이 그대로 남아 있습니다. 오늘은 고치지 않고 이름만 확인합니다.
 3. **포트** — 멈췄다 다시 연 codespace는 포트가 모두 Private입니다. 80만 다시 공개합니다.
 4. **배포점검표.md** — codespace의 탐색기에서 엽니다. 맨 위 「표에 쓰는 이름」의 `화면주소` · `API주소`가 내 codespace의 어느 주소인지 확인합니다. 표로 보려면 Markdown 미리 보기(⇧⌘V — Windows는 Ctrl+Shift+V)를 씁니다.
@@ -44,7 +44,7 @@ npm run preview
 
 - `git switch day65`가 고친 파일 때문에 멈추면 `git restore .` 뒤 다시 칩니다. `.env` · `.env.local` · `node_modules` · `dist`는 git이 다루지 않는 파일이라 브랜치를 바꿔도 남습니다.
 - `pm2 resurrect`는 DAY 64에 `pm2 save`로 적어 둔 목록을 다시 켭니다. 켜 둔 채였다면 `pm2 list`에 이미 online입니다.
-- gh 명령은 성공하면 아무것도 찍지 않습니다. 80이 포트 탭에 없으면 「포트 추가」 → 80 → Enter로 더한 뒤 다시 치고, 명령이 안 되면 80 오른쪽 클릭 → 포트 가시성 → Public입니다(DAY 64 41장).
+- gh 명령은 성공하면 아무것도 찍지 않습니다. 80이 포트 탭에 없으면 「포트 추가」 → 80 → Enter로 더한 뒤 다시 치고, 명령이 안 되면 80 오른쪽 클릭 → 포트 가시성 → Public입니다(DAY 64 42장).
 - `npm run preview`는 켜 둔 채로 두고, 점검 명령은 새 터미널(＋)에서 칩니다. 새 터미널은 저장소 폴더(`/workspaces/oz-react07`)에서 열립니다.
 
 ## 통합 점검 차례 (장표 17장)
@@ -85,9 +85,9 @@ sudo tail /var/log/nginx/error.log
 curl -i https://이름-80.app.github.dev/posts
 ```
 
-- `pm2 logs`는 마지막 줄들을 찍은 뒤 새 줄을 기다립니다. Ctrl + C로 나와도 앱은 그대로 돕니다(DAY 62 34장).
-- `cat .env`는 비밀번호까지 화면에 나오므로 `cut -d= -f1 .env`로 이름만 봅니다(DAY 62 29장). 점검표의 「실제 결과」 칸에도 비밀값은 적지 않습니다.
-- codespace의 로그에는 Nginx의 접근 로그 맨 앞이 127.0.0.1, API의 요청 로그 맨 앞이 사용자 IP로 찍힙니다 — GitHub의 포트 전달이 codespace 안에서 Nginx로 연결하고, 사용자의 IP는 `X-Forwarded-For` 헤더로 옵니다(DAY 64 49장). EC2에서는 두 로그의 맨 앞이 같은 사용자 IP입니다.
+- `pm2 logs`는 마지막 줄들을 찍은 뒤 새 줄을 기다립니다. Ctrl + C로 나와도 앱은 그대로 돕니다(DAY 62 35장).
+- `cat .env`는 비밀번호까지 화면에 나오므로 `cut -d= -f1 .env`로 이름만 봅니다(DAY 62 30장). 점검표의 「실제 결과」 칸에도 비밀값은 적지 않습니다.
+- codespace의 로그에는 Nginx의 접근 로그 맨 앞이 127.0.0.1, API의 요청 로그 맨 앞이 사용자 IP로 찍힙니다 — GitHub의 포트 전달이 codespace 안에서 Nginx로 연결하고, 사용자의 IP는 `X-Forwarded-For` 헤더로 옵니다(DAY 64 50장). EC2에서는 두 로그의 맨 앞이 같은 사용자 IP입니다.
 - Windows의 내 컴퓨터에서는 `curl` 대신 `curl.exe`를 칩니다. 나머지 명령은 codespace(Ubuntu)에서 치므로 그대로입니다.
 
 ## AWS에 배포한 서비스의 점검 — 강사 화면 (장표 21 · 22장)
@@ -126,11 +126,11 @@ cut -d= -f1 .env
 grep -rn 'import.meta.env' study-blog-web/src
 ```
 
-- 코드가 읽는 이름은 PORT · NODE_ENV · CORS_ORIGIN(app.ts), DB_HOST · DB_PORT · DB_USER · DB_PASSWORD · DB_NAME · DB_SSL(db.ts), REDIS_URL(redis.ts), JWT_SECRET(routes/auth.ts · middlewares/auth.ts)입니다. app.ts의 셋은 `process.env.이름`으로 바로 읽어 없어도 서버가 켜지고(PORT는 8080, 요청 로그는 dev 형식, CORS는 `http://localhost:3000`만 허락), 나머지 여덟은 env.ts의 `env('이름')`으로 읽어 `.env`에 없으면 「.env에서 REDIS_URL 값을 찾지 못함」처럼 이름을 알려 주는 오류로 서버가 요청을 받지 못합니다(DAY 53 13장 · DAY 62 43장).
+- 코드가 읽는 이름은 PORT · NODE_ENV · CORS_ORIGIN(app.ts), DB_HOST · DB_PORT · DB_USER · DB_PASSWORD · DB_NAME · DB_SSL(db.ts), REDIS_URL(redis.ts), JWT_SECRET(routes/auth.ts · middlewares/auth.ts)입니다. app.ts의 셋은 `process.env.이름`으로 바로 읽어 없어도 서버가 켜지고(PORT는 8080, 요청 로그는 dev 형식, CORS는 `http://localhost:3000`만 허락), 나머지 여덟은 env.ts의 `env('이름')`으로 읽어 `.env`에 없으면 「.env에서 REDIS_URL 값을 찾지 못함」처럼 이름을 알려 주는 오류로 서버가 요청을 받지 못합니다(DAY 53 13장 · DAY 62 44장).
 - 서버 `.env`에 없어도 되는 이름은 PORT 하나입니다 — app.ts 17번 줄 `const PORT = Number(process.env.PORT || 8080);`.
 - 화면은 `src/api.ts` 한 곳에서 `VITE_API_URL` 하나만 읽습니다. `.env.local`에는 그 줄만 있으면 되고 비밀값을 두지 않습니다(값이 빌드한 JS에 글자로 들어감 — DAY 63 22장).
 
-## 오류가 보일 때 (장표 29~33장)
+## 오류가 보일 때 (장표 27~29장)
 
 화면은 대부분 「글 목록을 받지 못했습니다 (…)」입니다. 괄호 안의 글과 개발자 도구의 Console · Network로 나눕니다.
 
@@ -150,7 +150,7 @@ grep -rn 'import.meta.env' study-blog-web/src
 | `401` `토큰이 만료되었습니다` · `토큰이 올바르지 않습니다` · `로그인 세션이 없습니다. 다시 로그인하세요` | 1시간이 지난 토큰 · 다른 JWT_SECRET으로 만든 토큰 · Redis에 세션이 없음 | 다시 로그인, 서버 `.env`의 JWT_SECRET · REDIS_URL (7-1) |
 | 로그인이 모두 `429` · 로그 맨 앞이 모두 127.0.0.1 | trust proxy가 없는 판 | study-blog-api 12판(day64 · day65 브랜치)으로 옮겨 `pm2 restart` (9-1) |
 
-## 받은 체크리스트를 고칠 때 (장표 36~40장)
+## 받은 체크리스트를 고칠 때 (장표 42~46장)
 
 체크리스트 초안을 만드는 것은 강사가 수업에서 보여 줍니다. 받은 초안은 아래 네 기준으로 고칩니다.
 
@@ -159,22 +159,22 @@ grep -rn 'import.meta.env' study-blog-web/src
 3. **우리 구성에서만 생기는 항목은 더함** — `CORS_ORIGIN` = 화면주소 그대로, `VITE_API_URL`을 바꾸면 다시 빌드, 8080은 화면을 올린 뒤 닫기, trust proxy(12판), 인증서 만료일과 자동 갱신(Let's Encrypt는 2025년 6월 4일부터 만료 알림 메일을 보내지 않음), `client_max_body_size 2m`, 비용(탄력적 IP · 크레딧).
 4. **구성도와 대조** — 구성도의 칸(S3 · DNS와 인증서 · 보안 그룹 · Nginx · Node · 환경 변수 · TiDB와 Redis · 계정과 비용)마다 점검표의 줄이 하나 이상 있는지 봅니다. 줄이 없는 칸이 빠진 항목입니다.
 
-## 요금 — 강사 화면 (AWS는 2026년 11월 27일 기준, 장표 41장)
+## 요금 — 강사 화면 (AWS는 2026년 11월 27일 기준, 장표 47장)
 
 - **EC2** — 인스턴스는 실행 중인 시간만큼, 중지하면 인스턴스 요금은 멈추지만 EBS 볼륨(8GiB) 요금은 남습니다. 종료하면 루트 볼륨도 기본으로 함께 지워집니다(AWS 문서).
 - **공인 IPv4 · 탄력적 IP** — 사용 중이든 쉬든 시간당 USD 0.005(Amazon VPC 요금 페이지). 인스턴스를 멈춰도 탄력적 IP는 계속 나갑니다.
 - **Route 53** — 호스팅 영역 한 달 USD 0.50(처음 25개, 만든 지 12시간 안에 지우면 없음), .com 도메인 1년 USD 16.00(크레딧으로 낼 수 없음 — DAY 64 14장).
 - **S3** — 저장한 양 · 요청 수 · 내보낸 양. 오늘의 dist는 한 달 1센트보다 적습니다(DAY 63 14장).
-- **무료 플랜** — 가입 크레딧 USD 100에 활동으로 최대 USD 100, 6개월이 지나거나 크레딧을 다 쓰면 끝나고 계정이 닫힙니다. 90일 안에 유료 플랜으로 바꾸면 다시 씁니다(AWS 문서 Choosing a plan). 크레딧과 비용은 과금 정보 및 비용 관리 홈에서, 지출은 제로 지출 예산 메일로 봅니다(DAY 61 36장).
+- **무료 플랜** — 가입 크레딧 USD 100에 활동으로 최대 USD 100, 6개월이 지나거나 크레딧을 다 쓰면 끝나고 계정이 닫힙니다. 90일 안에 유료 플랜으로 바꾸면 다시 씁니다(AWS 문서 Choosing a plan). 크레딧과 비용은 과금 정보 및 비용 관리 홈에서, 지출은 제로 지출 예산 메일로 봅니다(DAY 61 37장).
 - **GitHub Codespaces** — 개인 무료 계정은 한 달 120 코어시간(2코어면 60시간) · 저장 15GB까지 무료이고, 결제 수단이 없으면 다 쓴 뒤에는 그달에 더 열리지 않습니다. 멈춘 codespace는 시간을 쓰지 않고 저장 공간만 씁니다(GitHub 문서).
 
-## 수업을 마칠 때 — codespace (장표 42장)
+## 수업을 마칠 때 — codespace (장표 48장)
 
 1. `npm run preview`를 띄운 터미널에서 Ctrl + C, `pm2 save`로 켤 앱의 목록을 적어 둡니다.
 2. https://github.com/codespaces → 그 codespace의 `…` → **Stop codespace**. 창만 닫으면 30분 동안 더 돕니다. 멈추면 공개한 포트는 Private으로 돌아갑니다.
 3. 더 쓰지 않으면 같은 메뉴의 **Delete** — 안의 파일 · `.env`도 함께 지워지고 되돌릴 수 없습니다. 채운 배포점검표.md를 남겨 두려면 내용을 먼저 복사해 둡니다. 30일 동안 열지 않은 codespace는 저절로 지워집니다.
 
-## AWS 자원 정리 순서 — 강사 화면 (장표 42장)
+## AWS 자원 정리 순서 — 강사 화면 (장표 48장)
 
 AWS에 배포한 서비스를 그만 쓸 때의 순서입니다. 오늘은 강사 화면으로 봅니다.
 
