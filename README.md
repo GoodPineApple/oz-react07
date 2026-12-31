@@ -44,7 +44,7 @@ npm run preview
 
 - `git switch day65`가 고친 파일 때문에 멈추면 `git restore .` 뒤 다시 칩니다. `.env` · `.env.local` · `node_modules` · `dist`는 git이 다루지 않는 파일이라 브랜치를 바꿔도 남습니다.
 - `pm2 resurrect`는 DAY 64에 `pm2 save`로 적어 둔 목록을 다시 켭니다. 켜 둔 채였다면 `pm2 list`에 이미 online입니다.
-- gh 명령은 성공하면 아무것도 찍지 않습니다. 80이 포트 탭에 없으면 「포트 추가」 → 80 → Enter로 더한 뒤 다시 치고, 명령이 안 되면 80 오른쪽 클릭 → 포트 가시성 → Public입니다(DAY 64 44장).
+- gh 명령은 성공하면 아무것도 찍지 않습니다. 80이 포트 탭에 없으면 「포트 추가」 → 80 → Enter로 더한 뒤 다시 치고, 명령이 안 되면 80 오른쪽 클릭 → 포트 가시성 → Public입니다(DAY 64 52장).
 - `npm run preview`는 켜 둔 채로 두고, 점검 명령은 새 터미널(＋)에서 칩니다. 새 터미널은 저장소 폴더(`/workspaces/oz-react07`)에서 열립니다.
 
 ## 통합 점검 차례 (장표 17장)
@@ -87,7 +87,7 @@ curl -i https://이름-80.app.github.dev/posts
 
 - `pm2 logs`는 마지막 줄들을 찍은 뒤 새 줄을 기다립니다. Ctrl + C로 나와도 앱은 그대로 돕니다(DAY 62 35장).
 - `cat .env`는 비밀번호까지 화면에 나오므로 `cut -d= -f1 .env`로 이름만 봅니다(DAY 62 30장). 점검표의 「실제 결과」 칸에도 비밀값은 적지 않습니다.
-- codespace의 로그에는 Nginx의 접근 로그 맨 앞이 127.0.0.1, API의 요청 로그 맨 앞이 사용자 IP로 찍힙니다 — GitHub의 포트 전달이 codespace 안에서 Nginx로 연결하고, 사용자의 IP는 `X-Forwarded-For` 헤더로 옵니다(DAY 64 52장). EC2에서는 두 로그의 맨 앞이 같은 사용자 IP입니다.
+- codespace의 로그에는 Nginx의 접근 로그 맨 앞이 127.0.0.1, API의 요청 로그 맨 앞이 사용자 IP로 찍힙니다 — GitHub의 포트 전달이 codespace 안에서 Nginx로 연결하고, 사용자의 IP는 `X-Forwarded-For` 헤더로 옵니다(DAY 64 60장). EC2에서는 두 로그의 맨 앞이 같은 사용자 IP입니다.
 - Windows의 내 컴퓨터에서는 `curl` 대신 `curl.exe`를 칩니다. 나머지 명령은 codespace(Ubuntu)에서 치므로 그대로입니다.
 
 ## AWS에 배포한 서비스의 점검 — 강사 화면 (장표 21 · 22장)
@@ -98,9 +98,6 @@ curl -i https://이름-80.app.github.dev/posts
 # ④ 내 컴퓨터 — 8080이 닫혔는지 (4-2, 시간 초과가 기대 결과) · http → https (4-4)
 curl --connect-timeout 5 http://api.도메인:8080/
 curl -I http://api.도메인
-# ④ EC2 — 인증서 만료일과 자동 갱신 시험 (4-6 · 4-7)
-sudo certbot certificates
-sudo certbot renew --dry-run
 # ⑤ EC2 — Nginx 실행 (5-2, codespace의 service 대신)
 sudo systemctl status nginx
 # ② 내 컴퓨터의 study-blog-web 폴더 — S3에 올린 화면 (2-1 · 2-3)
@@ -108,8 +105,8 @@ grep -o 'https://api[a-z0-9.]*' dist/assets/*.js
 curl -s 화면주소/ | grep -o 'index-[A-Za-z0-9_-]*\.js'
 ```
 
-- 4-1은 EC2 콘솔의 인스턴스 → 보안 탭에서 인바운드 규칙(22 내 IP · 80 · 443 · 8080 없음)을 봅니다. 4-3은 Route 53 → 호스팅 영역 → 레코드에서 `api`의 A 레코드 값이 탄력적 IP인지 봅니다. 4-5는 브라우저의 자물쇠 → 인증서에서 발급 기관과 만료일을 봅니다.
-- 도메인이 없으면 `http://탄력적IP`로 같은 점검을 하고 4-3~4-7은 건너뜁니다.
+- 4-1은 EC2 콘솔의 인스턴스 → 보안 탭에서 인바운드 규칙(22 내 IP · 80 · 443 · 8080 없음)을 봅니다. 4-3은 Route 53 → 호스팅 영역 → 레코드에서 `api`의 A 레코드 값이 탄력적 IP인지 봅니다. 4-5 · 4-6은 Chrome으로 `https://api.도메인`을 열고 주소창 왼쪽 아이콘 → 「이 연결은 안전합니다」 → 「인증서가 유효함」을 눌러 발급 대상과 유효성 기간을 봅니다.
+- 도메인이 없으면 `http://탄력적IP`로 같은 점검을 하고 4-3~4-6은 건너뜁니다.
 
 ## 코드가 읽는 환경 변수와 대조 (장표 24장)
 
@@ -159,7 +156,7 @@ grep -rn 'import.meta.env' study-blog-web/src
 | CI/CD — GitHub Actions | push할 때마다 검사 · 빌드 · 배포를 자동으로 실행 | 서버에 접속해 `git pull` · `npm install` · `pm2 restart` | 배포가 잦아질 때 | 45 |
 | CloudWatch | 지표와 로그를 모으고, 기준을 넘으면 알람으로 알림 | `pm2 logs` · Nginx의 access.log · error.log | 서비스를 계속 운영할 때 | 46 |
 | RDS | 설치 · 패치 · 백업을 AWS가 하는 관리형 데이터베이스 | TiDB Cloud | 데이터베이스를 서버와 같은 VPC에 둘 때 | 47 |
-| CloudFront · ACM | 화면 파일을 사용자와 가까운 곳에서 보내고, 그 주소의 인증서를 발급 | S3 웹 사이트 주소(http) · API는 Nginx와 Let's Encrypt | 화면에 내 도메인을 붙일 때 | 48 |
+| CloudFront · ACM | 화면 파일을 사용자와 가까운 곳에서 보내고, 그 주소의 인증서를 발급 | S3 웹 사이트 주소(http) · API는 Nginx에 설정한 인증서 | 화면에 내 도메인을 붙일 때 | 48 |
 | Lambda | 요청이나 이벤트가 있을 때만 함수를 실행 | PM2가 계속 켜 둔 study-blog-api | 가끔 실행하는 작업이 있을 때 | 49 |
 | VPC와 서브넷 | AWS 안에 내 네트워크를 두고, 인터넷에 공개할 서버만 나눔 | 리전마다 있는 기본 VPC · 보안 그룹 | AWS에 데이터베이스를 둘 때 | 50 |
 

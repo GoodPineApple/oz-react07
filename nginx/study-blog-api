@@ -1,5 +1,5 @@
 # /etc/nginx/sites-available/study-blog-api — 공부 노트 API 앞에 두는 Nginx (DAY64)
-# api.example.com 자리에 내 도메인을 적습니다. HTTPS 줄은 sudo certbot --nginx가 더합니다.
+# api.example.com 자리에 내 도메인을 적습니다. HTTPS로 열 때는 listen 443 ssl과 인증서 경로를 더합니다.
 server {
     listen 80;
     server_name api.example.com;
