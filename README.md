@@ -1,6 +1,6 @@
 # DAY 64 · 도메인, HTTPS, Nginx 기초
 
-DAY 62에 만든 codespace를 https://github.com/codespaces 에서 다시 열고, 터미널에서 오늘 코드로 옮깁니다(장표 31장).
+DAY 62에 만든 codespace를 https://github.com/codespaces 에서 다시 열고, 터미널에서 오늘 코드로 옮깁니다(장표 39장).
 
 ```bash
 git switch day64
@@ -13,25 +13,25 @@ git pull
 
 | 폴더 · 파일 | 쓰는 곳 |
 |---|---|
-| `nginx/study-blog-api` | **새 파일** — API 앞에 두는 Nginx 설정. codespace에서는 `/etc/nginx/sites-available/`에 그대로 복사하고, EC2에서는 `api.example.com`을 내 도메인으로 바꿔 넣음 (장표 32 · 49장) |
+| `nginx/study-blog-api` | **새 파일** — API 앞에 두는 Nginx 설정. codespace에서는 `/etc/nginx/sites-available/`에 그대로 복사하고, EC2에서는 `api.example.com`을 내 도메인으로 바꿔 넣음 (장표 40 · 57장) |
 | `study-blog-api/` | **12판** — DAY 63의 11판에서 아래 한 파일만 바뀜 |
-| `study-blog-api/app.ts` | 25~26번 줄 — `app.set('trust proxy', 'loopback')`와 주석 (장표 36장) |
+| `study-blog-api/app.ts` | 25~26번 줄 — `app.set('trust proxy', 'loopback')`와 주석 (장표 44장) |
 | `study-blog-api/` 나머지 | DAY 63 11판 그대로(routes · middlewares · db.ts · redis.ts · errors.ts · models.ts · env.ts · tsconfig.json · openapi.json · Postman 컬렉션 · package.json · package-lock.json · .env.example · SQL · 본문 JSON · 그림) |
 | `study-blog-web/` | DAY 63 판에서 `.env.example` 주석 한 줄(4번 줄)과 README 두 줄만 바뀜 — 코드는 그대로 |
 
-`node_modules` · `dist` · `.env` · `.env.local` · `uploads`는 들어 있지 않습니다. codespace에서 `git switch day64`를 치면 세 폴더가 들어 있어 따로 내려받지 않습니다(장표 31장).
+`node_modules` · `dist` · `.env` · `.env.local` · `uploads`는 들어 있지 않습니다. codespace에서 `git switch day64`를 치면 세 폴더가 들어 있어 따로 내려받지 않습니다(장표 39장).
 
 ### 정한 배포 구조 — 화면은 S3 그대로, API만 Nginx 뒤의 `https://api.도메인`
 
 - DAY 61 43장의 배포 구조(화면 파일은 S3, API는 EC2)와 DAY 63의 S3 화면, 커리큘럼 Day65의 이수 후 기대 효과 「EC2와 S3 기반 통합 배포 흐름을 점검할 수 있음」을 따라 화면은 S3에 둡니다.
-- S3 웹 사이트 엔드포인트는 HTTPS가 되지 않으므로(AWS 문서 — 「Amazon S3 website endpoints do not support HTTPS or access points.」), 화면까지 내 도메인 · HTTPS로 열려면 CloudFront(또는 Amplify Hosting)와 버지니아 북부 리전의 ACM 인증서가 더 필요합니다. 오늘은 문서로만 살펴봅니다(장표 41장).
-- 그래서 배포할 때는 API에 도메인 · HTTPS를 붙입니다. 화면(http)이 API(https)를 부르는 것은 혼합 콘텐츠가 아니고, 화면을 나중에 HTTPS로 옮겨도 API가 이미 https라 막히지 않습니다(장표 46장).
-- API의 주소만 바뀌므로 화면의 `VITE_API_URL`만 고쳐 다시 빌드하고, 서버 `.env`의 `CORS_ORIGIN`(화면의 주소)은 그대로 둡니다. codespace에서 8080 포트 대신 80 포트로 부르게 바꿀 때도 같습니다(장표 42 · 45장).
+- S3 웹 사이트 엔드포인트는 HTTPS가 되지 않으므로(AWS 문서 — 「Amazon S3 website endpoints do not support HTTPS or access points.」), 화면까지 내 도메인 · HTTPS로 열려면 CloudFront(또는 Amplify Hosting)와 버지니아 북부 리전의 ACM 인증서가 더 필요합니다. 오늘은 문서로만 살펴봅니다(장표 49장).
+- 그래서 배포할 때는 API에 도메인 · HTTPS를 붙입니다. 화면(http)이 API(https)를 부르는 것은 혼합 콘텐츠가 아니고, 화면을 나중에 HTTPS로 옮겨도 API가 이미 https라 막히지 않습니다(장표 54장).
+- API의 주소만 바뀌므로 화면의 `VITE_API_URL`만 고쳐 다시 빌드하고, 서버 `.env`의 `CORS_ORIGIN`(화면의 주소)은 그대로 둡니다. codespace에서 8080 포트 대신 80 포트로 부르게 바꿀 때도 같습니다(장표 50 · 53장).
 
 ### 12판에서 바꾼 까닭
 
-- **app.ts 25~26번 줄** — Nginx를 앞에 두면 Node가 받는 요청은 모두 같은 서버의 Nginx(127.0.0.1)에서 옵니다. 그러면 로그인 시도 제한(DAY 57 — `middlewares/limiter.ts`)이 모든 사용자를 한 IP로 세고, 요청 로그(combined)의 맨 앞도 127.0.0.1이 됩니다. `app.set('trust proxy', 'loopback')`은 127.0.0.1(loopback)에서 온 요청이면 `X-Forwarded-For`에서 사용자의 IP를 읽어 `req.ip`로 씁니다(Express 문서 Express behind proxies). 장표 35 · 36장의 기록은 같은 limiter.ts를 쓰는 DAY 58 판(TypeScript)에 이 두 줄을 넣고 내 컴퓨터에서 받은 것입니다.
-- codespace에서도 같은 일이 있습니다. GitHub의 포트 전달은 서버 안에서 연결하고 사용자의 IP를 `X-Forwarded-For`에 적어 보냅니다. day62 · day63 코드는 요청 로그의 맨 앞이 `::1`(자기 자신)이고 로그인하면 express-rate-limit이 `ERR_ERL_UNEXPECTED_X_FORWARDED_FOR` 오류를 남기는데(응답은 정상), 12판에서는 요청한 컴퓨터의 공인 IP가 찍히고 이 오류가 나오지 않습니다(장표 52장).
+- **app.ts 25~26번 줄** — Nginx를 앞에 두면 Node가 받는 요청은 모두 같은 서버의 Nginx(127.0.0.1)에서 옵니다. 그러면 로그인 시도 제한(DAY 57 — `middlewares/limiter.ts`)이 모든 사용자를 한 IP로 세고, 요청 로그(combined)의 맨 앞도 127.0.0.1이 됩니다. `app.set('trust proxy', 'loopback')`은 127.0.0.1(loopback)에서 온 요청이면 `X-Forwarded-For`에서 사용자의 IP를 읽어 `req.ip`로 씁니다(Express 문서 Express behind proxies). 장표 43 · 44장의 기록은 같은 limiter.ts를 쓰는 DAY 58 판(TypeScript)에 이 두 줄을 넣고 내 컴퓨터에서 받은 것입니다.
+- codespace에서도 같은 일이 있습니다. GitHub의 포트 전달은 서버 안에서 연결하고 사용자의 IP를 `X-Forwarded-For`에 적어 보냅니다. day62 · day63 코드는 요청 로그의 맨 앞이 `::1`(자기 자신)이고 로그인하면 express-rate-limit이 `ERR_ERL_UNEXPECTED_X_FORWARDED_FOR` 오류를 남기는데(응답은 정상), 12판에서는 요청한 컴퓨터의 공인 IP가 찍히고 이 오류가 나오지 않습니다(장표 60장).
 - `true`가 아니라 `'loopback'`인 까닭 — `true`면 `X-Forwarded-For`의 맨 왼쪽 값을 그대로 믿어 사용자가 보낸 값으로 IP를 바꿀 수 있고(Express 문서의 경고), express-rate-limit도 `ERR_ERL_PERMISSIVE_TRUST_PROXY` 오류를 남깁니다. `'loopback'`은 같은 서버의 Nginx만 믿습니다.
 - 두 줄(주석 · 설정)과 빈 줄 하나를 더해 그 아래 줄 번호가 3씩 밀렸습니다 — ① 요청 로그 28~29, ② CORS 31~32, ⑧ 67~69, ⑨ 71~73, app.listen 75~78번 줄.
 - API의 주소 · 응답은 바뀌지 않아 openapi.json · Postman 컬렉션 · .env.example은 11판 그대로입니다.
@@ -50,7 +50,7 @@ git pull
 
 ## Codespaces에서 하는 차례
 
-장표의 명령(31 · 33 · 44 · 45 · 50장)이 이 블록을 그대로 씁니다. ①~⑤는 codespace의 터미널, ⑥은 내 컴퓨터의 터미널입니다. `이름`은 codespace 이름이고, echo가 주소를 찍어 줍니다.
+장표의 명령(39 · 41 · 52 · 53 · 58장)이 이 블록을 그대로 씁니다. ①~⑤는 codespace의 터미널, ⑥은 내 컴퓨터의 터미널입니다. `이름`은 codespace 이름이고, echo가 주소를 찍어 줍니다.
 
 ```bash
 # ① codespace — 다시 연 뒤 day64 코드 · API
@@ -88,21 +88,21 @@ curl -i -H "Origin: https://이름-4173.app.github.dev" https://이름-80.app.gi
 
 | 차례 | 이렇게 되면 됨 (장표) |
 |---|---|
-| ① 다시 열기 | https://github.com/codespaces 에서 codespace 이름을 눌러 엽니다. `git switch day64` → `Switched to a new branch 'day64'` — 고친 파일 때문에 멈추면 `git restore .` 뒤 다시(.env · .env.local은 그대로 남음). `pm2 resurrect` → `Process … restored`. 멈추지 않고 켜 둔 codespace면 `pm2 restart study-blog-api`로 12판을 읽게 함. `npm install`은 치지 않아도 됨 — package.json이 DAY 63과 같음 (31장) |
-| ② 설치 | 설치를 이어 갈지 물으면 `Y`(20초쯤). `service nginx start` → `* Starting nginx nginx  [ OK ]`. `curl -I` → `HTTP/1.1 200 OK` · `Server: nginx/1.24.0 (Ubuntu)`. 브라우저로 보려면 포트 탭 → **포트 추가** → `80` 적고 Enter → 그 줄의 주소를 열면 Welcome to nginx! (Private이어도 로그인한 내 브라우저에서는 열림) (31장) |
-| ③ 설정 | `nginx -t` → `syntax is ok` · `test is successful`. `reload` → `[ OK ]`. `curl -i http://localhost/` → `Server: nginx/1.24.0 (Ubuntu)`와 `{"data":"공부 노트 API"}` — Nginx가 받아 Node로 넘긴 응답. codespace에서는 `server_name`의 `api.example.com`을 고치지 않아도 됨(켜 둔 설정이 이 하나뿐이라 다른 이름으로 온 요청도 이 블록이 받음) (32 · 33장) |
-| ④ 포트 | 성공하면 아무것도 찍지 않고, 포트 탭의 표시 여부가 80은 Public, 8080은 Private이 됨. 포트 탭의 목록에 없는 포트를 적으면 `404 Not Found` 오류. 안 되면 포트 탭 → 80 오른쪽 클릭 → 포트 가시성 → Public (44장) |
-| ⑤ 화면 | `code .env.local`로 열어 마지막 줄을 `VITE_API_URL=https://이름-80.app.github.dev`로 고치고(echo가 찍은 주소 그대로, 끝에 `/` 없이) 저장 → `npm run build` → `grep`이 같은 주소를 찍으면 됨. `npm run preview` → 알림의 **브라우저에서 열기** → 글 목록. 서버 `.env`의 `CORS_ORIGIN`은 DAY 63 그대로 (42 · 45장) |
-| ⑥ 확인 | `HTTP/2 200`과 `server: nginx/1.24.0 (Ubuntu)`. 둘째 명령의 응답에는 `access-control-allow-origin: https://이름-4173.app.github.dev`. `302`가 나오면 80이 Private — ④를 다시 (51장) |
+| ① 다시 열기 | https://github.com/codespaces 에서 codespace 이름을 눌러 엽니다. `git switch day64` → `Switched to a new branch 'day64'` — 고친 파일 때문에 멈추면 `git restore .` 뒤 다시(.env · .env.local은 그대로 남음). `pm2 resurrect` → `Process … restored`. 멈추지 않고 켜 둔 codespace면 `pm2 restart study-blog-api`로 12판을 읽게 함. `npm install`은 치지 않아도 됨 — package.json이 DAY 63과 같음 (39장) |
+| ② 설치 | 설치를 이어 갈지 물으면 `Y`(20초쯤). `service nginx start` → `* Starting nginx nginx  [ OK ]`. `curl -I` → `HTTP/1.1 200 OK` · `Server: nginx/1.24.0 (Ubuntu)`. 브라우저로 보려면 포트 탭 → **포트 추가** → `80` 적고 Enter → 그 줄의 주소를 열면 Welcome to nginx! (Private이어도 로그인한 내 브라우저에서는 열림) (39장) |
+| ③ 설정 | `nginx -t` → `syntax is ok` · `test is successful`. `reload` → `[ OK ]`. `curl -i http://localhost/` → `Server: nginx/1.24.0 (Ubuntu)`와 `{"data":"공부 노트 API"}` — Nginx가 받아 Node로 넘긴 응답. codespace에서는 `server_name`의 `api.example.com`을 고치지 않아도 됨(켜 둔 설정이 이 하나뿐이라 다른 이름으로 온 요청도 이 블록이 받음) (40 · 41장) |
+| ④ 포트 | 성공하면 아무것도 찍지 않고, 포트 탭의 표시 여부가 80은 Public, 8080은 Private이 됨. 포트 탭의 목록에 없는 포트를 적으면 `404 Not Found` 오류. 안 되면 포트 탭 → 80 오른쪽 클릭 → 포트 가시성 → Public (52장) |
+| ⑤ 화면 | `code .env.local`로 열어 마지막 줄을 `VITE_API_URL=https://이름-80.app.github.dev`로 고치고(echo가 찍은 주소 그대로, 끝에 `/` 없이) 저장 → `npm run build` → `grep`이 같은 주소를 찍으면 됨. `npm run preview` → 알림의 **브라우저에서 열기** → 글 목록. 서버 `.env`의 `CORS_ORIGIN`은 DAY 63 그대로 (50 · 53장) |
+| ⑥ 확인 | `HTTP/2 200`과 `server: nginx/1.24.0 (Ubuntu)`. 둘째 명령의 응답에는 `access-control-allow-origin: https://이름-4173.app.github.dev`. `302`가 나오면 80이 Private — ④를 다시 (59장) |
 
 - 브라우저에서 `https://이름-80.app.github.dev/posts`를 처음 열면 개발 중인 포트라는 GitHub의 안내가 나올 수 있습니다 — 내 codespace의 주소인지 보고 Continue를 누릅니다.
-- 요청 로그는 `pm2 logs study-blog-api`와 `sudo tail /var/log/nginx/access.log`에서 봅니다. 브라우저로 연 요청은 앱의 로그 맨 앞이 내 공인 IP, Nginx의 로그 맨 앞이 127.0.0.1입니다 — Nginx 앞에 GitHub의 포트 전달이 있기 때문입니다(장표 52장).
+- 요청 로그는 `pm2 logs study-blog-api`와 `sudo tail /var/log/nginx/access.log`에서 봅니다. 브라우저로 연 요청은 앱의 로그 맨 앞이 내 공인 IP, Nginx의 로그 맨 앞이 127.0.0.1입니다 — Nginx 앞에 GitHub의 포트 전달이 있기 때문입니다(장표 60장).
 - codespace를 멈췄다 다시 열면 앱도 Nginx도 꺼져 있고 포트는 Private입니다. `pm2 resurrect` → `sudo service nginx start` → ④의 차례로 다시 켭니다. 설치한 Nginx와 설정 파일은 그대로 남아 있습니다.
 - 수업이 끝나면 https://github.com/codespaces 에서 codespace를 멈춥니다(`…` → **Stop codespace**). 지우지 않습니다 — DAY 65에도 이어 씁니다.
 
-## EC2에 도메인 · HTTPS를 붙이는 차례 — 강사 화면
+## 참고 — EC2에 도메인 · HTTPS를 붙이는 차례
 
-내 서비스를 AWS에 올리는 날 이 표와 명령대로 합니다. `api.example.com` 자리에는 내 도메인(api 서브도메인)을, `버킷이름`에는 내 버킷의 이름을 적습니다. ⑧ · ⑩은 내 컴퓨터, ④~⑦은 SSH로 접속한 서버(DAY 62 21장 — 주소는 이제 탄력적 IP)에서 칩니다. ① · ② · ③ · ⑪의 콘솔 차례는 아래 표에 있습니다. 장표 19 · 20장의 명령이 이 블록을 씁니다.
+수업에서는 다루지 않는 참고 자료입니다. 내 서비스를 AWS에 올리는 날 이 표와 명령대로 합니다. `api.example.com` 자리에는 내 도메인(api 서브도메인)을, `버킷이름`에는 내 버킷의 이름을 적습니다. ⑧ · ⑩은 내 컴퓨터, ④~⑦은 SSH로 접속한 서버(DAY 62 21장 — 주소는 이제 탄력적 IP)에서 칩니다. ① · ② · ③ · ⑪의 콘솔 차례는 아래 표에 있습니다. ⑦은 인증 기관 Let's Encrypt의 인증서를 Certbot이라는 프로그램으로 받아 Nginx에 설정하는 방법입니다. 인증서가 무엇이고 왜 필요한지는 장표 25~28장에 있습니다.
 
 ```bash
 # ① 콘솔 — 탄력적 IP 할당 · 연결, 보안 그룹에 HTTP 80 · HTTPS 443 더하기 (아래 표)
@@ -144,19 +144,19 @@ curl -i -H "Origin: http://버킷이름.s3-website.ap-northeast-2.amazonaws.com"
 | 차례 | 이렇게 되면 됨 (장표) |
 |---|---|
 | ③ 도메인 | 호스팅 영역의 `api` 줄이 유형 A · 값 탄력적 IP. ④까지 마친 뒤 브라우저로 `http://api.도메인`을 열어 Welcome to nginx!가 나오면 도메인이 서버에 연결된 것 (13장) |
-| ④ Nginx | 설치를 이어 갈지 물으면 Y. EC2에서는 설치하면 저절로 켜져 `systemctl status`에 `active (running)`. 브라우저로 `http://탄력적IP`를 열면 Welcome to nginx! 기본 페이지 (31장) |
-| ⑤ 설정 | `sudo nano`로 `nginx/study-blog-api`의 내용을 붙여 넣고 `api.example.com`을 내 도메인으로 → Ctrl + O · Enter · Ctrl + X. `nginx -t`가 오류 없이 끝나면 `reload` (32 · 33장) |
-| ⑥ 12판 | DAY 62에 수업 저장소를 받은 폴더에서 침(내 저장소를 받은 폴더면 `git switch` 없이 `git pull`만). `pm2 restart` 뒤 `pm2 logs study-blog-api`의 요청 줄 맨 앞이 내 컴퓨터의 공인 IP (127.0.0.1이 아님) (36장) |
-| ⑦ Certbot | 처음 실행하면 메일 주소 · 약관 동의 · EFF 메일 공유를 물음. 끝나면 `https://api.example.com/`이 열리고 주소창에 자물쇠. `renew --dry-run`이 오류 없이 끝남 (19 · 20장) |
-| ⑧ 빌드 | `grep`이 `https://api.example.com`(내 도메인)을 찍으면 됨 — `http://…:8080`이 남아 있으면 고치지 않고 빌드한 것 (45장) |
+| ④ Nginx | 설치를 이어 갈지 물으면 Y. EC2에서는 설치하면 저절로 켜져 `systemctl status`에 `active (running)`. 브라우저로 `http://탄력적IP`를 열면 Welcome to nginx! 기본 페이지 (39장) |
+| ⑤ 설정 | `sudo nano`로 `nginx/study-blog-api`의 내용을 붙여 넣고 `api.example.com`을 내 도메인으로 → Ctrl + O · Enter · Ctrl + X. `nginx -t`가 오류 없이 끝나면 `reload` (40 · 41장) |
+| ⑥ 12판 | DAY 62에 수업 저장소를 받은 폴더에서 침(내 저장소를 받은 폴더면 `git switch` 없이 `git pull`만). `pm2 restart` 뒤 `pm2 logs study-blog-api`의 요청 줄 맨 앞이 내 컴퓨터의 공인 IP (127.0.0.1이 아님) (44장) |
+| ⑦ Certbot | 처음 실행하면 메일 주소 · 약관 동의 · EFF 메일 공유를 물음. 끝나면 `https://api.example.com/`이 열리고, 주소창 왼쪽 아이콘을 누르면 「이 연결은 안전합니다」. `renew --dry-run`이 오류 없이 끝남 |
+| ⑧ 빌드 | `grep`이 `https://api.example.com`(내 도메인)을 찍으면 됨 — `http://…:8080`이 남아 있으면 고치지 않고 빌드한 것 (53장) |
 | ⑨ 업로드 | DAY 63 44장과 같은 차례 — 옛 `assets`의 파일을 지우고 dist 안의 파일을 다시 올림 |
-| ⑩ 확인 | `curl -I http://…`은 `301` · `Location: https://…`(Certbot이 80 블록에 더한 `return 301` — 도메인이 아닌 `http://탄력적IP`로 오면 404). `curl -i -H "Origin: …"`의 응답 헤더에 `Access-Control-Allow-Origin: http://버킷이름.s3-website…` (21 · 42장) |
-| ⑪ 8080 | 화면(S3 웹 사이트 엔드포인트)에 글 목록이 나오고 개발자 도구 Network에 `https://api.도메인/posts` 200이 보인 뒤 8080 규칙을 지움 (21장) |
+| ⑩ 확인 | `curl -I http://…`은 `301` · `Location: https://…`(Certbot이 80 블록에 더한 `return 301` — 도메인이 아닌 `http://탄력적IP`로 오면 404). `curl -i -H "Origin: …"`의 응답 헤더에 `Access-Control-Allow-Origin: http://버킷이름.s3-website…` (45 · 50장) |
+| ⑪ 8080 | 화면(S3 웹 사이트 엔드포인트)에 글 목록이 나오고 개발자 도구 Network에 `https://api.도메인/posts` 200이 보인 뒤 8080 규칙을 지움 (45장) |
 
 - `pm2 restart`는 `.env`를 다시 읽지만 12판에서 `.env`는 바꾸지 않습니다. `CORS_ORIGIN`은 DAY 63의 S3 웹 사이트 엔드포인트 그대로입니다.
 - 인증서는 같은 이름으로 7일에 5장까지만 발급됩니다(Let's Encrypt 발급 제한). 연습은 `sudo certbot renew --dry-run`처럼 시험 서버를 쓰는 명령으로 합니다.
 
-### ① · ② · ③ · ⑪의 콘솔 차례 (장표 13 · 21장)
+### ① · ② · ③ · ⑪의 콘솔 차례 (장표 13 · 45장)
 
 메뉴 이름은 AWS 문서(한국어 판)의 이름입니다. 장표의 Route 53 그림은 앞선 수업 때의 콘솔이라 지금 화면의 글자 · 자리가 조금 다를 수 있습니다.
 
@@ -172,15 +172,15 @@ curl -i -H "Origin: http://버킷이름.s3-website.ap-northeast-2.amazonaws.com"
 - 탄력적 IP를 해제할 때는 그 IP를 적은 A 레코드도 지웁니다(Route 53 문서 — 남은 레코드를 다른 사람이 가로챌 수 있음).
 - Route 53의 「레코드 생성」을 마치면 보통 60초 안에 Route 53 서버 전체에 퍼집니다(Route 53 문서).
 
-## 배포할 때 바꾸는 값 (장표 43 · 45 · 49장)
+## 배포할 때 바꾸는 값 (장표 51 · 53 · 57장)
 
 | 값 | 적는 곳 | 오늘 — Codespaces | EC2 · S3에 배포할 때 |
 |---|---|---|---|
 | `VITE_API_URL` — 화면이 부를 API의 주소 | `study-blog-web/.env.local` → 다시 빌드 | `https://이름-80.app.github.dev` | `https://api.도메인` |
-| `server_name` — Nginx가 받을 도메인 | `/etc/nginx/sites-available/study-blog-api` | `api.example.com` 그대로 | `api.도메인` (`certbot -d`의 이름과 같게) |
+| `server_name` — Nginx가 받을 도메인 | `/etc/nginx/sites-available/study-blog-api` | `api.example.com` 그대로 | `api.도메인` (인증서의 도메인과 같게) |
 | `CORS_ORIGIN` — API가 허락할 화면의 주소 | 서버의 `study-blog-api/.env` | DAY 63 그대로 — `https://이름-4173.app.github.dev` | DAY 63 그대로 — `http://버킷이름.s3-website.ap-northeast-2.amazonaws.com` |
 
-## 자주 하는 실수 (장표 34 · 53장)
+## 자주 하는 실수 (장표 42 · 61장)
 
 | 보이는 것 | 까닭 · 고치기 |
 |---|---|
